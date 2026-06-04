@@ -3,7 +3,6 @@ package org.json;
 /*
 Public Domain.
  */
-
 import java.io.IOException;
 import java.io.Writer;
 import java.lang.reflect.Array;
@@ -14,7 +13,6 @@ import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
-
 
 /**
  * A JSONArray is an ordered sequence of values. Its external text form is a
@@ -95,22 +93,20 @@ public class JSONArray implements Iterable<Object> {
      */
     public JSONArray(JSONTokener x, JSONParserConfiguration jsonParserConfiguration) throws JSONException {
         this();
-
         boolean isInitial = x.getPrevious() == 0;
         if (x.nextClean() != '[') {
             throw x.syntaxError("A JSONArray text must start with '['");
         }
-
         char nextChar = x.nextClean();
         if (nextChar == 0) {
             // array is unclosed. No ']' found, instead EOF
             throw x.syntaxError("Expected a ',' or ']'");
-        } else if (nextChar==',' && jsonParserConfiguration.isStrictMode()) {
-        	 throw x.syntaxError("Array content starts with a ','");
+        } else if (nextChar == ',' && jsonParserConfiguration.isStrictMode()) {
+            throw x.syntaxError("Array content starts with a ','");
         }
         if (nextChar != ']') {
             x.back();
-            for (;;) {
+            for (; ; ) {
                 if (x.nextClean() == ',') {
                     x.back();
                     this.myArrayList.add(JSONObject.NULL);
@@ -118,7 +114,8 @@ public class JSONArray implements Iterable<Object> {
                     x.back();
                     this.myArrayList.add(x.nextValue());
                 }
-                if (checkForSyntaxError(x, jsonParserConfiguration, isInitial)) return;
+                if (checkForSyntaxError(x, jsonParserConfiguration, isInitial))
+                    return;
             }
         } else {
             if (isInitial && jsonParserConfiguration.isStrictMode() && x.nextClean() != 0) {
@@ -127,7 +124,8 @@ public class JSONArray implements Iterable<Object> {
         }
     }
 
-    /** Convenience function. Checks for JSON syntax error.
+    /**
+     * Convenience function. Checks for JSON syntax error.
      * @param x                       A JSONTokener instance from which the JSONArray is constructed.
      * @param jsonParserConfiguration A JSONParserConfiguration instance that controls the behavior of the parser.
      * @param isInitial               Boolean indicating position of char
@@ -135,40 +133,39 @@ public class JSONArray implements Iterable<Object> {
      */
     private static boolean checkForSyntaxError(JSONTokener x, JSONParserConfiguration jsonParserConfiguration, boolean isInitial) {
         char nextChar;
-        switch (x.nextClean()) {
-        case 0:
-            // array is unclosed. No ']' found, instead EOF
-            throw x.syntaxError("Expected a ',' or ']'");
-        case ',':
-            nextChar = x.nextClean();
-            if (nextChar == 0) {
+        switch(x.nextClean()) {
+            case 0:
                 // array is unclosed. No ']' found, instead EOF
                 throw x.syntaxError("Expected a ',' or ']'");
-            }
-            if (nextChar == ']') {
-                // trailing commas are not allowed in strict mode
-                if (jsonParserConfiguration.isStrictMode()) {
-                    throw x.syntaxError("Strict mode error: Expected another array element");
+            case ',':
+                nextChar = x.nextClean();
+                if (nextChar == 0) {
+                    // array is unclosed. No ']' found, instead EOF
+                    throw x.syntaxError("Expected a ',' or ']'");
+                }
+                if (nextChar == ']') {
+                    // trailing commas are not allowed in strict mode
+                    if (jsonParserConfiguration.isStrictMode()) {
+                        throw x.syntaxError("Strict mode error: Expected another array element");
+                    }
+                    return true;
+                }
+                if (nextChar == ',') {
+                    // consecutive commas are not allowed in strict mode
+                    if (jsonParserConfiguration.isStrictMode()) {
+                        throw x.syntaxError("Strict mode error: Expected a valid array element");
+                    }
+                    return true;
+                }
+                x.back();
+                break;
+            case ']':
+                if (isInitial && jsonParserConfiguration.isStrictMode() && x.nextClean() != 0) {
+                    throw x.syntaxError("Strict mode error: Unparsed characters found at end of input text");
                 }
                 return true;
-            }
-            if (nextChar == ',') {
-                // consecutive commas are not allowed in strict mode
-                if (jsonParserConfiguration.isStrictMode()) {
-                    throw x.syntaxError("Strict mode error: Expected a valid array element");
-                }
-                return true;
-            }
-            x.back();
-            break;
-        case ']':
-            if (isInitial && jsonParserConfiguration.isStrictMode() &&
-                    x.nextClean() != 0) {
-                throw x.syntaxError("Strict mode error: Unparsed characters found at end of input text");
-            }
-            return true;
-        default:
-            throw x.syntaxError("Expected a ',' or ']'");
+            default:
+                throw x.syntaxError("Expected a ',' or ']'");
         }
         return false;
     }
@@ -209,7 +206,7 @@ public class JSONArray implements Iterable<Object> {
      *            A Collection.
      */
     public JSONArray(Collection<?> collection) {
-      this(collection, 0, new JSONParserConfiguration());
+        this(collection, 0, new JSONParserConfiguration());
     }
 
     /**
@@ -236,7 +233,7 @@ public class JSONArray implements Iterable<Object> {
      */
     JSONArray(Collection<?> collection, int recursionDepth, JSONParserConfiguration jsonParserConfiguration) {
         if (recursionDepth > jsonParserConfiguration.getMaxNestingDepth()) {
-          throw new JSONException("JSONArray has reached recursion depth limit of " + jsonParserConfiguration.getMaxNestingDepth());
+            throw new JSONException("JSONArray has reached recursion depth limit of " + jsonParserConfiguration.getMaxNestingDepth());
         }
         if (collection == null) {
             this.myArrayList = new ArrayList<Object>();
@@ -291,8 +288,7 @@ public class JSONArray implements Iterable<Object> {
     public JSONArray(Object array) throws JSONException {
         this();
         if (!array.getClass().isArray()) {
-            throw new JSONException(
-                    "JSONArray initial value should be a string or collection or array.");
+            throw new JSONException("JSONArray initial value should be a string or collection or array.");
         }
         this.addAll(array, true, 0);
     }
@@ -306,16 +302,15 @@ public class JSONArray implements Iterable<Object> {
      *             If the initial capacity is negative.
      */
     public JSONArray(int initialCapacity) throws JSONException {
-    	if (initialCapacity < 0) {
-            throw new JSONException(
-                    "JSONArray initial capacity cannot be negative.");
-    	}
-    	this.myArrayList = new ArrayList<Object>(initialCapacity);
+        if (initialCapacity < 0) {
+            throw new JSONException("JSONArray initial capacity cannot be negative.");
+        }
+        this.myArrayList = new ArrayList<Object>(initialCapacity);
     }
 
     @Override
     public Iterator<Object> iterator() {
-        return this.myArrayList.iterator();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -328,11 +323,7 @@ public class JSONArray implements Iterable<Object> {
      *             If there is no value for the index.
      */
     public Object get(int index) throws JSONException {
-        Object object = this.opt(index);
-        if (object == null) {
-            throw new JSONException("JSONArray[" + index + "] not found.");
-        }
-        return object;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -347,15 +338,7 @@ public class JSONArray implements Iterable<Object> {
      *             convertible to boolean.
      */
     public boolean getBoolean(int index) throws JSONException {
-        Object object = this.get(index);
-        if (Boolean.FALSE.equals(object)
-                || (object instanceof String && "false".equalsIgnoreCase((String) object))) {
-            return false;
-        } else if (Boolean.TRUE.equals(object)
-                || (object instanceof String && "true".equalsIgnoreCase((String) object))) {
-            return true;
-        }
-        throw wrongValueFormatException(index, "boolean", object, null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -369,15 +352,7 @@ public class JSONArray implements Iterable<Object> {
      *             to a number.
      */
     public double getDouble(int index) throws JSONException {
-        final Object object = this.get(index);
-        if(object instanceof Number) {
-            return ((Number)object).doubleValue();
-        }
-        try {
-            return Double.parseDouble(object.toString());
-        } catch (Exception e) {
-            throw wrongValueFormatException(index, "double", object, e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -391,15 +366,7 @@ public class JSONArray implements Iterable<Object> {
      *             object and cannot be converted to a number.
      */
     public float getFloat(int index) throws JSONException {
-        final Object object = this.get(index);
-        if(object instanceof Number) {
-            return ((Number)object).floatValue();
-        }
-        try {
-            return Float.parseFloat(object.toString());
-        } catch (Exception e) {
-            throw wrongValueFormatException(index, "float", object, e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -413,20 +380,12 @@ public class JSONArray implements Iterable<Object> {
      *             object and cannot be converted to a number.
      */
     public Number getNumber(int index) throws JSONException {
-        Object object = this.get(index);
-        try {
-            if (object instanceof Number) {
-                return (Number)object;
-            }
-            return JSONObject.stringToNumber(object.toString());
-        } catch (Exception e) {
-            throw wrongValueFormatException(index, "number", object, e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * Get the enum value associated with an index.
-     * 
+     *
      * @param <E>
      *            Enum Type
      * @param clazz
@@ -439,15 +398,7 @@ public class JSONArray implements Iterable<Object> {
      *            to an enum.
      */
     public <E extends Enum<E>> E getEnum(Class<E> clazz, int index) throws JSONException {
-        E val = optEnum(clazz, index);
-        if(val==null) {
-            // JSONException should really take a throwable argument.
-            // If it did, I would re-implement this with the Enum.valueOf
-            // method and place any thrown exception in the JSONException
-            throw wrongValueFormatException(index, "enum of type "
-                    + JSONObject.quote(clazz.getSimpleName()), opt(index), null);
-        }
-        return val;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -463,13 +414,8 @@ public class JSONArray implements Iterable<Object> {
      *             If the key is not found or if the value cannot be converted
      *             to a BigDecimal.
      */
-    public BigDecimal getBigDecimal (int index) throws JSONException {
-        Object object = this.get(index);
-        BigDecimal val = JSONObject.objectToBigDecimal(object, null);
-        if(val == null) {
-            throw wrongValueFormatException(index, "BigDecimal", object, null);
-        }
-        return val;
+    public BigDecimal getBigDecimal(int index) throws JSONException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -482,13 +428,8 @@ public class JSONArray implements Iterable<Object> {
      *             If the key is not found or if the value cannot be converted
      *             to a BigInteger.
      */
-    public BigInteger getBigInteger (int index) throws JSONException {
-        Object object = this.get(index);
-        BigInteger val = JSONObject.objectToBigInteger(object, null);
-        if(val == null) {
-            throw wrongValueFormatException(index, "BigInteger", object, null);
-        }
-        return val;
+    public BigInteger getBigInteger(int index) throws JSONException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -501,15 +442,7 @@ public class JSONArray implements Iterable<Object> {
      *             If the key is not found or if the value is not a number.
      */
     public int getInt(int index) throws JSONException {
-        final Object object = this.get(index);
-        if(object instanceof Number) {
-            return ((Number)object).intValue();
-        }
-        try {
-            return Integer.parseInt(object.toString());
-        } catch (Exception e) {
-            throw wrongValueFormatException(index, "int", object, e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -523,11 +456,7 @@ public class JSONArray implements Iterable<Object> {
      *             JSONArray
      */
     public JSONArray getJSONArray(int index) throws JSONException {
-        Object object = this.get(index);
-        if (object instanceof JSONArray) {
-            return (JSONArray) object;
-        }
-        throw wrongValueFormatException(index, "JSONArray", object, null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -541,11 +470,7 @@ public class JSONArray implements Iterable<Object> {
      *             JSONObject
      */
     public JSONObject getJSONObject(int index) throws JSONException {
-        Object object = this.get(index);
-        if (object instanceof JSONObject) {
-            return (JSONObject) object;
-        }
-        throw wrongValueFormatException(index, "JSONObject", object, null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -559,15 +484,7 @@ public class JSONArray implements Iterable<Object> {
      *             to a number.
      */
     public long getLong(int index) throws JSONException {
-        final Object object = this.get(index);
-        if(object instanceof Number) {
-            return ((Number)object).longValue();
-        }
-        try {
-            return Long.parseLong(object.toString());
-        } catch (Exception e) {
-            throw wrongValueFormatException(index, "long", object, e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -580,11 +497,7 @@ public class JSONArray implements Iterable<Object> {
      *             If there is no string value for the index.
      */
     public String getString(int index) throws JSONException {
-        Object object = this.get(index);
-        if (object instanceof String) {
-            return (String) object;
-        }
-        throw wrongValueFormatException(index, "String", object, null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -595,7 +508,7 @@ public class JSONArray implements Iterable<Object> {
      * @return true if the value at the index is <code>null</code>, or if there is no value.
      */
     public boolean isNull(int index) {
-        return JSONObject.NULL.equals(this.opt(index));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -610,19 +523,7 @@ public class JSONArray implements Iterable<Object> {
      *             If the array contains an invalid number.
      */
     public String join(String separator) throws JSONException {
-        int len = this.length();
-        if (len == 0) {
-            return "";
-        }
-        
-        StringBuilder sb = new StringBuilder(
-                   JSONObject.valueToString(this.myArrayList.get(0)));
-
-        for (int i = 1; i < len; i++) {
-            sb.append(separator)
-              .append(JSONObject.valueToString(this.myArrayList.get(i)));
-        }
-        return sb.toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -631,7 +532,7 @@ public class JSONArray implements Iterable<Object> {
      * @return The length (or size).
      */
     public int length() {
-        return this.myArrayList.size();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -639,7 +540,7 @@ public class JSONArray implements Iterable<Object> {
      * The JSONArray will be empty after this call returns.
      */
     public void clear() {
-        this.myArrayList.clear();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -650,8 +551,7 @@ public class JSONArray implements Iterable<Object> {
      * @return An object value, or null if there is no object at that index.
      */
     public Object opt(int index) {
-        return (index < 0 || index >= this.length()) ? null : this.myArrayList
-                .get(index);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -664,7 +564,7 @@ public class JSONArray implements Iterable<Object> {
      * @return The truth.
      */
     public boolean optBoolean(int index) {
-        return this.optBoolean(index, false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -679,11 +579,7 @@ public class JSONArray implements Iterable<Object> {
      * @return The truth.
      */
     public boolean optBoolean(int index, boolean defaultValue) {
-        try {
-            return this.getBoolean(index);
-        } catch (Exception e) {
-            return defaultValue;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -696,7 +592,7 @@ public class JSONArray implements Iterable<Object> {
      * @return The truth.
      */
     public Boolean optBooleanObject(int index) {
-        return this.optBooleanObject(index, false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -711,11 +607,7 @@ public class JSONArray implements Iterable<Object> {
      * @return The truth.
      */
     public Boolean optBooleanObject(int index, Boolean defaultValue) {
-        try {
-            return this.getBoolean(index);
-        } catch (Exception e) {
-            return defaultValue;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -728,7 +620,7 @@ public class JSONArray implements Iterable<Object> {
      * @return The value.
      */
     public double optDouble(int index) {
-        return this.optDouble(index, Double.NaN);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -743,11 +635,7 @@ public class JSONArray implements Iterable<Object> {
      * @return The value.
      */
     public double optDouble(int index, double defaultValue) {
-        final Number val = this.optNumber(index, null);
-        if (val == null) {
-            return defaultValue;
-        }
-        return val.doubleValue();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -760,7 +648,7 @@ public class JSONArray implements Iterable<Object> {
      * @return The object.
      */
     public Double optDoubleObject(int index) {
-        return this.optDoubleObject(index, Double.NaN);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -775,11 +663,7 @@ public class JSONArray implements Iterable<Object> {
      * @return The object.
      */
     public Double optDoubleObject(int index, Double defaultValue) {
-        final Number val = this.optNumber(index, null);
-        if (val == null) {
-            return defaultValue;
-        }
-        return val.doubleValue();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -792,7 +676,7 @@ public class JSONArray implements Iterable<Object> {
      * @return The value.
      */
     public float optFloat(int index) {
-        return this.optFloat(index, Float.NaN);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -807,11 +691,7 @@ public class JSONArray implements Iterable<Object> {
      * @return The value.
      */
     public float optFloat(int index, float defaultValue) {
-        final Number val = this.optNumber(index, null);
-        if (val == null) {
-            return defaultValue;
-        }
-        return val.floatValue();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -824,7 +704,7 @@ public class JSONArray implements Iterable<Object> {
      * @return The object.
      */
     public Float optFloatObject(int index) {
-        return this.optFloatObject(index, Float.NaN);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -839,11 +719,7 @@ public class JSONArray implements Iterable<Object> {
      * @return The object.
      */
     public Float optFloatObject(int index, Float defaultValue) {
-        final Number val = this.optNumber(index, null);
-        if (val == null) {
-            return defaultValue;
-        }
-        return val.floatValue();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -856,7 +732,7 @@ public class JSONArray implements Iterable<Object> {
      * @return The value.
      */
     public int optInt(int index) {
-        return this.optInt(index, 0);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -871,11 +747,7 @@ public class JSONArray implements Iterable<Object> {
      * @return The value.
      */
     public int optInt(int index, int defaultValue) {
-        final Number val = this.optNumber(index, null);
-        if (val == null) {
-            return defaultValue;
-        }
-        return val.intValue();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -888,7 +760,7 @@ public class JSONArray implements Iterable<Object> {
      * @return The object.
      */
     public Integer optIntegerObject(int index) {
-        return this.optIntegerObject(index, 0);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -903,16 +775,12 @@ public class JSONArray implements Iterable<Object> {
      * @return The object.
      */
     public Integer optIntegerObject(int index, Integer defaultValue) {
-        final Number val = this.optNumber(index, null);
-        if (val == null) {
-            return defaultValue;
-        }
-        return val.intValue();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * Get the enum value associated with a key.
-     * 
+     *
      * @param <E>
      *            Enum Type
      * @param clazz
@@ -922,12 +790,12 @@ public class JSONArray implements Iterable<Object> {
      * @return The enum value at the index location or null if not found
      */
     public <E extends Enum<E>> E optEnum(Class<E> clazz, int index) {
-        return this.optEnum(clazz, index, null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * Get the enum value associated with a key.
-     * 
+     *
      * @param <E>
      *            Enum Type
      * @param clazz
@@ -940,28 +808,12 @@ public class JSONArray implements Iterable<Object> {
      *            the value is not found or cannot be assigned to clazz
      */
     public <E extends Enum<E>> E optEnum(Class<E> clazz, int index, E defaultValue) {
-        try {
-            Object val = this.opt(index);
-            if (JSONObject.NULL.equals(val)) {
-                return defaultValue;
-            }
-            if (clazz.isAssignableFrom(val.getClass())) {
-                // we just checked it!
-                @SuppressWarnings("unchecked")
-                E myE = (E) val;
-                return myE;
-            }
-            return Enum.valueOf(clazz, val.toString());
-        } catch (IllegalArgumentException e) {
-            return defaultValue;
-        } catch (NullPointerException e) {
-            return defaultValue;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
-     * Get the optional BigInteger value associated with an index. The 
-     * defaultValue is returned if there is no value for the index, or if the 
+     * Get the optional BigInteger value associated with an index. The
+     * defaultValue is returned if there is no value for the index, or if the
      * value is not a number and cannot be converted to a number.
      *
      * @param index
@@ -971,13 +823,12 @@ public class JSONArray implements Iterable<Object> {
      * @return The value.
      */
     public BigInteger optBigInteger(int index, BigInteger defaultValue) {
-        Object val = this.opt(index);
-        return JSONObject.objectToBigInteger(val, defaultValue);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
-     * Get the optional BigDecimal value associated with an index. The 
-     * defaultValue is returned if there is no value for the index, or if the 
+     * Get the optional BigDecimal value associated with an index. The
+     * defaultValue is returned if there is no value for the index, or if the
      * value is not a number and cannot be converted to a number. If the value
      * is float or double, the {@link BigDecimal#BigDecimal(double)}
      * constructor will be used. See notes on the constructor for conversion
@@ -990,8 +841,7 @@ public class JSONArray implements Iterable<Object> {
      * @return The value.
      */
     public BigDecimal optBigDecimal(int index, BigDecimal defaultValue) {
-        Object val = this.opt(index);
-        return JSONObject.objectToBigDecimal(val, defaultValue);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1003,7 +853,7 @@ public class JSONArray implements Iterable<Object> {
      * @return A JSONArray value.
      */
     public JSONArray optJSONArray(int index) {
-        return this.optJSONArray(index, null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1017,8 +867,7 @@ public class JSONArray implements Iterable<Object> {
      * @return A JSONArray value.
      */
     public JSONArray optJSONArray(int index, JSONArray defaultValue) {
-        Object object = this.opt(index);
-        return object instanceof JSONArray ? (JSONArray) object : defaultValue;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1030,7 +879,7 @@ public class JSONArray implements Iterable<Object> {
      * @return A JSONObject value.
      */
     public JSONObject optJSONObject(int index) {
-        return this.optJSONObject(index, null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1044,8 +893,7 @@ public class JSONArray implements Iterable<Object> {
      * @return A JSONObject value.
      */
     public JSONObject optJSONObject(int index, JSONObject defaultValue) {
-        Object object = this.opt(index);
-        return object instanceof JSONObject ? (JSONObject) object : defaultValue;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1058,7 +906,7 @@ public class JSONArray implements Iterable<Object> {
      * @return The value.
      */
     public long optLong(int index) {
-        return this.optLong(index, 0);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1073,11 +921,7 @@ public class JSONArray implements Iterable<Object> {
      * @return The value.
      */
     public long optLong(int index, long defaultValue) {
-        final Number val = this.optNumber(index, null);
-        if (val == null) {
-            return defaultValue;
-        }
-        return val.longValue();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1090,7 +934,7 @@ public class JSONArray implements Iterable<Object> {
      * @return The object.
      */
     public Long optLongObject(int index) {
-        return this.optLongObject(index, 0L);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1105,11 +949,7 @@ public class JSONArray implements Iterable<Object> {
      * @return The object.
      */
     public Long optLongObject(int index, Long defaultValue) {
-        final Number val = this.optNumber(index, null);
-        if (val == null) {
-            return defaultValue;
-        }
-        return val.longValue();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1123,7 +963,7 @@ public class JSONArray implements Iterable<Object> {
      * @return An object which is the value.
      */
     public Number optNumber(int index) {
-        return this.optNumber(index, null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1139,22 +979,7 @@ public class JSONArray implements Iterable<Object> {
      * @return An object which is the value.
      */
     public Number optNumber(int index, Number defaultValue) {
-        Object val = this.opt(index);
-        if (JSONObject.NULL.equals(val)) {
-            return defaultValue;
-        }
-        if (val instanceof Number){
-            return (Number) val;
-        }
-        
-        if (val instanceof String) {
-            try {
-                return JSONObject.stringToNumber((String) val);
-            } catch (Exception e) {
-                return defaultValue;
-            }
-        }
-        return defaultValue;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1167,7 +992,7 @@ public class JSONArray implements Iterable<Object> {
      * @return A String value.
      */
     public String optString(int index) {
-        return this.optString(index, "");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1181,9 +1006,7 @@ public class JSONArray implements Iterable<Object> {
      * @return A String value.
      */
     public String optString(int index, String defaultValue) {
-        Object object = this.opt(index);
-        return JSONObject.NULL.equals(object) ? defaultValue : object
-                .toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1194,7 +1017,7 @@ public class JSONArray implements Iterable<Object> {
      * @return this.
      */
     public JSONArray put(boolean value) {
-        return this.put(value ? Boolean.TRUE : Boolean.FALSE);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1208,7 +1031,7 @@ public class JSONArray implements Iterable<Object> {
      *            If the value is non-finite number.
      */
     public JSONArray put(Collection<?> value) {
-        return this.put(new JSONArray(value));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1221,9 +1044,9 @@ public class JSONArray implements Iterable<Object> {
      *             if the value is not finite.
      */
     public JSONArray put(double value) throws JSONException {
-        return this.put(Double.valueOf(value));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    
+
     /**
      * Append a float value. This increases the array's length by one.
      *
@@ -1234,7 +1057,7 @@ public class JSONArray implements Iterable<Object> {
      *             if the value is not finite.
      */
     public JSONArray put(float value) throws JSONException {
-        return this.put(Float.valueOf(value));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1245,7 +1068,7 @@ public class JSONArray implements Iterable<Object> {
      * @return this.
      */
     public JSONArray put(int value) {
-        return this.put(Integer.valueOf(value));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1256,7 +1079,7 @@ public class JSONArray implements Iterable<Object> {
      * @return this.
      */
     public JSONArray put(long value) {
-        return this.put(Long.valueOf(value));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1272,7 +1095,7 @@ public class JSONArray implements Iterable<Object> {
      *            If a key in the map is <code>null</code>
      */
     public JSONArray put(Map<?, ?> value) {
-        return this.put(new JSONObject(value));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1287,9 +1110,7 @@ public class JSONArray implements Iterable<Object> {
      *            If the value is non-finite number.
      */
     public JSONArray put(Object value) {
-        JSONObject.testValidity(value);
-        this.myArrayList.add(value);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1306,7 +1127,7 @@ public class JSONArray implements Iterable<Object> {
      *             If the index is negative.
      */
     public JSONArray put(int index, boolean value) throws JSONException {
-        return this.put(index, value ? Boolean.TRUE : Boolean.FALSE);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1322,7 +1143,7 @@ public class JSONArray implements Iterable<Object> {
      *             If the index is negative or if the value is non-finite.
      */
     public JSONArray put(int index, Collection<?> value) throws JSONException {
-        return this.put(index, new JSONArray(value));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1339,7 +1160,7 @@ public class JSONArray implements Iterable<Object> {
      *             If the index is negative or if the value is non-finite.
      */
     public JSONArray put(int index, double value) throws JSONException {
-        return this.put(index, Double.valueOf(value));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1356,7 +1177,7 @@ public class JSONArray implements Iterable<Object> {
      *             If the index is negative or if the value is non-finite.
      */
     public JSONArray put(int index, float value) throws JSONException {
-        return this.put(index, Float.valueOf(value));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1373,7 +1194,7 @@ public class JSONArray implements Iterable<Object> {
      *             If the index is negative.
      */
     public JSONArray put(int index, int value) throws JSONException {
-        return this.put(index, Integer.valueOf(value));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1390,7 +1211,7 @@ public class JSONArray implements Iterable<Object> {
      *             If the index is negative.
      */
     public JSONArray put(int index, long value) throws JSONException {
-        return this.put(index, Long.valueOf(value));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1410,8 +1231,7 @@ public class JSONArray implements Iterable<Object> {
      *             If a key in the map is <code>null</code>
      */
     public JSONArray put(int index, Map<?, ?> value) throws JSONException {
-        this.put(index, new JSONObject(value, new JSONParserConfiguration()));
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1430,8 +1250,7 @@ public class JSONArray implements Iterable<Object> {
      *          number.
      */
     public JSONArray put(int index, Map<?, ?> value, JSONParserConfiguration jsonParserConfiguration) throws JSONException {
-        this.put(index, new JSONObject(value, jsonParserConfiguration));
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1451,26 +1270,7 @@ public class JSONArray implements Iterable<Object> {
      *             number.
      */
     public JSONArray put(int index, Object value) throws JSONException {
-        if (index < 0) {
-            throw new JSONException("JSONArray[" + index + "] not found.");
-        }
-        if (index < this.length()) {
-            JSONObject.testValidity(value);
-            this.myArrayList.set(index, value);
-            return this;
-        }
-        if(index == this.length()){
-            // simple append
-            return this.put(value);
-        }
-        // if we are inserting past the length, we want to grow the array all at once
-        // instead of incrementally.
-        this.myArrayList.ensureCapacity(index + 1);
-        while (index != this.length()) {
-            // we don't need to test validity of NULL objects
-            this.myArrayList.add(JSONObject.NULL);
-        }
-        return this.put(value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1478,23 +1278,21 @@ public class JSONArray implements Iterable<Object> {
      *
      * @param collection
      *            A Collection.
-     * @return this. 
+     * @return this.
      */
     public JSONArray putAll(Collection<?> collection) {
-        this.addAll(collection, false);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    
+
     /**
      * Put an Iterable's elements in to the JSONArray.
      *
      * @param iter
      *            An Iterable.
-     * @return this. 
+     * @return this.
      */
     public JSONArray putAll(Iterable<?> iter) {
-        this.addAll(iter, false);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1502,13 +1300,10 @@ public class JSONArray implements Iterable<Object> {
      *
      * @param array
      *            A JSONArray.
-     * @return this. 
+     * @return this.
      */
     public JSONArray putAll(JSONArray array) {
-        // directly copy the elements from the source array to this one
-        // as all wrapping should have been done already in the source.
-        this.myArrayList.addAll(array.myArrayList);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1517,7 +1312,7 @@ public class JSONArray implements Iterable<Object> {
      * @param array
      *            Array. If the parameter passed is null, or not an array or Iterable, an
      *            exception will be thrown.
-     * @return this. 
+     * @return this.
      *
      * @throws JSONException
      *            If not an array, JSONArray, Iterable or if an value is non-finite number.
@@ -1525,12 +1320,11 @@ public class JSONArray implements Iterable<Object> {
      *            Thrown if the array parameter is null.
      */
     public JSONArray putAll(Object array) throws JSONException {
-        this.addAll(array, false);
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    
+
     /**
-     * Creates a JSONPointer using an initialization string and tries to 
+     * Creates a JSONPointer using an initialization string and tries to
      * match it to an item within this JSONArray. For example, given a
      * JSONArray initialized with this document:
      * <pre>
@@ -1538,7 +1332,7 @@ public class JSONArray implements Iterable<Object> {
      *     {"b":"c"}
      * ]
      * </pre>
-     * and this JSONPointer string: 
+     * and this JSONPointer string:
      * <pre>
      * "/0/b"
      * </pre>
@@ -1549,11 +1343,11 @@ public class JSONArray implements Iterable<Object> {
      * @return the item matched by the JSONPointer, otherwise null
      */
     public Object query(String jsonPointer) {
-        return query(new JSONPointer(jsonPointer));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    
+
     /**
-     * Uses a user initialized JSONPointer  and tries to 
+     * Uses a user initialized JSONPointer  and tries to
      * match it to an item within this JSONArray. For example, given a
      * JSONArray initialized with this document:
      * <pre>
@@ -1561,7 +1355,7 @@ public class JSONArray implements Iterable<Object> {
      *     {"b":"c"}
      * ]
      * </pre>
-     * and this JSONPointer: 
+     * and this JSONPointer:
      * <pre>
      * "/0/b"
      * </pre>
@@ -1572,35 +1366,31 @@ public class JSONArray implements Iterable<Object> {
      * @return the item matched by the JSONPointer, otherwise null
      */
     public Object query(JSONPointer jsonPointer) {
-        return jsonPointer.queryFrom(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    
+
     /**
      * Queries and returns a value from this object using {@code jsonPointer}, or
      * returns null if the query fails due to a missing key.
-     * 
+     *
      * @param jsonPointer the string representation of the JSON pointer
      * @return the queried value or {@code null}
      * @throws IllegalArgumentException if {@code jsonPointer} has invalid syntax
      */
     public Object optQuery(String jsonPointer) {
-    	return optQuery(new JSONPointer(jsonPointer));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    
+
     /**
      * Queries and returns a value from this object using {@code jsonPointer}, or
      * returns null if the query fails due to a missing key.
-     * 
+     *
      * @param jsonPointer The JSON pointer
      * @return the queried value or {@code null}
      * @throws IllegalArgumentException if {@code jsonPointer} has invalid syntax
      */
     public Object optQuery(JSONPointer jsonPointer) {
-        try {
-            return jsonPointer.queryFrom(this);
-        } catch (JSONPointerException e) {
-            return null;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1612,9 +1402,7 @@ public class JSONArray implements Iterable<Object> {
      *         was no value.
      */
     public Object remove(int index) {
-        return index >= 0 && index < this.length()
-            ? this.myArrayList.remove(index)
-            : null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1625,27 +1413,7 @@ public class JSONArray implements Iterable<Object> {
      * @return true if they are equal
      */
     public boolean similar(Object other) {
-        if (!(other instanceof JSONArray)) {
-            return false;
-        }
-        int len = this.length();
-        if (len != ((JSONArray)other).length()) {
-            return false;
-        }
-        for (int i = 0; i < len; i += 1) {
-            Object valueThis = this.myArrayList.get(i);
-            Object valueOther = ((JSONArray)other).myArrayList.get(i);
-            if(valueThis == valueOther) {
-            	continue;
-            }
-            if(valueThis == null) {
-            	return false;
-            }
-            if (!isSimilar(valueThis, valueOther)) {
-                return false;
-            }
-        }
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1658,15 +1426,15 @@ public class JSONArray implements Iterable<Object> {
      */
     private boolean isSimilar(Object valueThis, Object valueOther) {
         if (valueThis instanceof JSONObject) {
-            if (!((JSONObject)valueThis).similar(valueOther)) {
+            if (!((JSONObject) valueThis).similar(valueOther)) {
                 return false;
             }
         } else if (valueThis instanceof JSONArray) {
-            if (!((JSONArray)valueThis).similar(valueOther)) {
+            if (!((JSONArray) valueThis).similar(valueOther)) {
                 return false;
             }
         } else if (valueThis instanceof Number && valueOther instanceof Number) {
-            if (!JSONObject.isNumberSimilar((Number)valueThis, (Number)valueOther)) {
+            if (!JSONObject.isNumberSimilar((Number) valueThis, (Number) valueOther)) {
                 return false;
             }
         } else if (valueThis instanceof JSONString && valueOther instanceof JSONString) {
@@ -1692,14 +1460,7 @@ public class JSONArray implements Iterable<Object> {
      *             If any of the names are null.
      */
     public JSONObject toJSONObject(JSONArray names) throws JSONException {
-        if (names == null || names.isEmpty() || this.isEmpty()) {
-            return null;
-        }
-        JSONObject jo = new JSONObject(names.length());
-        for (int i = 0; i < names.length(); i += 1) {
-            jo.put(names.getString(i), this.opt(i));
-        }
-        return jo;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1716,20 +1477,16 @@ public class JSONArray implements Iterable<Object> {
      */
     @Override
     public String toString() {
-        try {
-            return this.toString(0);
-        } catch (Exception e) {
-            return null;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * Make a pretty-printed JSON text of this JSONArray.
-     * 
+     *
      * <p>If <pre> {@code indentFactor > 0}</pre> and the {@link JSONArray} has only
      * one element, then the array will be output on a single line:
      * <pre>{@code [1]}</pre>
-     * 
+     *
      * <p>If an array has 2 or more elements, then it will be output across
      * multiple lines: <pre>{@code
      * [
@@ -1741,7 +1498,7 @@ public class JSONArray implements Iterable<Object> {
      * <p><b>
      * Warning: This method assumes that the data structure is acyclical.
      * </b>
-     * 
+     *
      * @param indentFactor
      *            The number of spaces to add to each level of indentation.
      * @return a printable, displayable, transmittable representation of the
@@ -1752,34 +1509,30 @@ public class JSONArray implements Iterable<Object> {
      */
     @SuppressWarnings("resource")
     public String toString(int indentFactor) throws JSONException {
-        // each value requires a comma, so multiply the count by 2
-        // We don't want to oversize the initial capacity
-        int initialSize = myArrayList.size() * 2;
-        Writer sw = new StringBuilderWriter(Math.max(initialSize, 16));
-        return this.write(sw, indentFactor, 0).toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
-     * Write the contents of the JSONArray as JSON text to a writer. For
-     * compactness, no whitespace is added.
-     * <p><b>
-     * Warning: This method assumes that the data structure is acyclical.
-     *</b>
-     * @param writer the writer object
-     * @return The writer.
-     * @throws JSONException if a called function fails
+     *  Write the contents of the JSONArray as JSON text to a writer. For
+     *  compactness, no whitespace is added.
+     *  <p><b>
+     *  Warning: This method assumes that the data structure is acyclical.
+     * </b>
+     *  @param writer the writer object
+     *  @return The writer.
+     *  @throws JSONException if a called function fails
      */
     public Writer write(Writer writer) throws JSONException {
-        return this.write(writer, 0, 0);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * Write the contents of the JSONArray as JSON text to a writer.
-     * 
+     *
      * <p>If <pre>{@code indentFactor > 0}</pre> and the {@link JSONArray} has only
      * one element, then the array will be output on a single line:
      * <pre>{@code [1]}</pre>
-     * 
+     *
      * <p>If an array has 2 or more elements, then it will be output across
      * multiple lines: <pre>{@code
      * [
@@ -1802,39 +1555,8 @@ public class JSONArray implements Iterable<Object> {
      * @throws JSONException if a called function fails or unable to write
      */
     @SuppressWarnings("resource")
-    public Writer write(Writer writer, int indentFactor, int indent)
-            throws JSONException {
-        try {
-            boolean needsComma = false;
-            int length = this.length();
-            writer.write('[');
-
-            if (length == 1) {
-                writeArrayAttempt(writer, indentFactor, indent, 0);
-            } else if (length != 0) {
-                final int newIndent = indent + indentFactor;
-
-                for (int i = 0; i < length; i += 1) {
-                    if (needsComma) {
-                        writer.write(',');
-                    }
-                    if (indentFactor > 0) {
-                        writer.write('\n');
-                    }
-                    JSONObject.indent(writer, newIndent);
-                    writeArrayAttempt(writer, indentFactor, newIndent, i);
-                    needsComma = true;
-                }
-                if (indentFactor > 0) {
-                    writer.write('\n');
-                }
-                JSONObject.indent(writer, indent);
-            }
-            writer.write(']');
-            return writer;
-        } catch (IOException e) {
-            throw new JSONException(e);
-        }
+    public Writer write(Writer writer, int indentFactor, int indent) throws JSONException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1850,8 +1572,7 @@ public class JSONArray implements Iterable<Object> {
      */
     private void writeArrayAttempt(Writer writer, int indentFactor, int indent, int i) {
         try {
-            JSONObject.writeValue(writer, this.myArrayList.get(i),
-                    indentFactor, indent);
+            JSONObject.writeValue(writer, this.myArrayList.get(i), indentFactor, indent);
         } catch (Exception e) {
             throw new JSONException("Unable to write JSONArray value at index: " + i, e);
         }
@@ -1867,19 +1588,7 @@ public class JSONArray implements Iterable<Object> {
      * @return a java.util.List containing the elements of this array
      */
     public List<Object> toList() {
-        List<Object> results = new ArrayList<Object>(this.myArrayList.size());
-        for (Object element : this.myArrayList) {
-            if (element == null || JSONObject.NULL.equals(element)) {
-                results.add(null);
-            } else if (element instanceof JSONArray) {
-                results.add(((JSONArray) element).toList());
-            } else if (element instanceof JSONObject) {
-                results.add(((JSONObject) element).toMap());
-            } else {
-                results.add(element);
-            }
-        }
-        return results;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1888,7 +1597,7 @@ public class JSONArray implements Iterable<Object> {
      * @return true if JSONArray is empty, otherwise false.
      */
     public boolean isEmpty() {
-        return this.myArrayList.isEmpty();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1905,11 +1614,11 @@ public class JSONArray implements Iterable<Object> {
     private void addAll(Collection<?> collection, boolean wrap, int recursionDepth, JSONParserConfiguration jsonParserConfiguration) {
         this.myArrayList.ensureCapacity(this.myArrayList.size() + collection.size());
         if (wrap) {
-            for (Object o: collection){
+            for (Object o : collection) {
                 this.put(JSONObject.wrap(o, recursionDepth + 1, jsonParserConfiguration));
             }
         } else {
-            for (Object o: collection){
+            for (Object o : collection) {
                 this.put(o);
             }
         }
@@ -1926,11 +1635,11 @@ public class JSONArray implements Iterable<Object> {
      */
     private void addAll(Iterable<?> iter, boolean wrap) {
         if (wrap) {
-            for (Object o: iter){
+            for (Object o : iter) {
                 this.put(JSONObject.wrap(o));
             }
         } else {
-            for (Object o: iter){
+            for (Object o : iter) {
                 this.put(o);
             }
         }
@@ -1950,7 +1659,7 @@ public class JSONArray implements Iterable<Object> {
      *          If not an array or if an array value is non-finite number.
      */
     private void addAll(Object array, boolean wrap) throws JSONException {
-      this.addAll(array, wrap, 0);
+        this.addAll(array, wrap, 0);
     }
 
     /**
@@ -1969,24 +1678,25 @@ public class JSONArray implements Iterable<Object> {
     private void addAll(Object array, boolean wrap, int recursionDepth) {
         addAll(array, wrap, recursionDepth, new JSONParserConfiguration());
     }
+
     /**
-     * Add an array's elements to the JSONArray.
-     *`
-     * @param array
-     *            Array. If the parameter passed is null, or not an array,
-     *            JSONArray, Collection, or Iterable, an exception will be
-     *            thrown.
-     * @param wrap
-     *            {@code true} to call {@link JSONObject#wrap(Object)} for each item,
-     *            {@code false} to add the items directly
-     * @param recursionDepth
-     *            Variable for tracking the count of nested object creations.
-     * @param jsonParserConfiguration
-     *            Variable to pass parser custom configuration for json parsing.
-     * @throws JSONException
-     *            If not an array or if an array value is non-finite number.
-     * @throws NullPointerException
-     *            Thrown if the array parameter is null.
+     *  Add an array's elements to the JSONArray.
+     * `
+     *  @param array
+     *             Array. If the parameter passed is null, or not an array,
+     *             JSONArray, Collection, or Iterable, an exception will be
+     *             thrown.
+     *  @param wrap
+     *             {@code true} to call {@link JSONObject#wrap(Object)} for each item,
+     *             {@code false} to add the items directly
+     *  @param recursionDepth
+     *             Variable for tracking the count of nested object creations.
+     *  @param jsonParserConfiguration
+     *             Variable to pass parser custom configuration for json parsing.
+     *  @throws JSONException
+     *             If not an array or if an array value is non-finite number.
+     *  @throws NullPointerException
+     *             Thrown if the array parameter is null.
      */
     private void addAll(Object array, boolean wrap, int recursionDepth, JSONParserConfiguration jsonParserConfiguration) throws JSONException {
         if (array.getClass().isArray()) {
@@ -2005,17 +1715,16 @@ public class JSONArray implements Iterable<Object> {
             // use the built in array list `addAll` as all object
             // wrapping should have been completed in the original
             // JSONArray
-            this.myArrayList.addAll(((JSONArray)array).myArrayList);
+            this.myArrayList.addAll(((JSONArray) array).myArrayList);
         } else if (array instanceof Collection) {
-            this.addAll((Collection<?>)array, wrap, recursionDepth, jsonParserConfiguration);
+            this.addAll((Collection<?>) array, wrap, recursionDepth, jsonParserConfiguration);
         } else if (array instanceof Iterable) {
-            this.addAll((Iterable<?>)array, wrap);
+            this.addAll((Iterable<?>) array, wrap);
         } else {
-            throw new JSONException(
-                    "JSONArray initial value should be a string or collection or array.");
+            throw new JSONException("JSONArray initial value should be a string or collection or array.");
         }
     }
-    
+
     /**
      * Create a new JSONException in a common format for incorrect conversions.
      * @param idx index of the item
@@ -2023,25 +1732,14 @@ public class JSONArray implements Iterable<Object> {
      * @param cause optional cause of the coercion failure
      * @return JSONException that can be thrown.
      */
-    private static JSONException wrongValueFormatException(
-            int idx,
-            String valueType,
-            Object value,
-            Throwable cause) {
-        if(value == null) {
-            return new JSONException(
-                    "JSONArray[" + idx + "] is not a " + valueType + " (null)."
-                    , cause);
+    private static JSONException wrongValueFormatException(int idx, String valueType, Object value, Throwable cause) {
+        if (value == null) {
+            return new JSONException("JSONArray[" + idx + "] is not a " + valueType + " (null).", cause);
         }
         // don't try to toString collections or known object types that could be large.
-        if(value instanceof Map || value instanceof Iterable || value instanceof JSONObject) {
-            return new JSONException(
-                    "JSONArray[" + idx + "] is not a " + valueType + " (" + value.getClass() + ")."
-                    , cause);
+        if (value instanceof Map || value instanceof Iterable || value instanceof JSONObject) {
+            return new JSONException("JSONArray[" + idx + "] is not a " + valueType + " (" + value.getClass() + ").", cause);
         }
-        return new JSONException(
-                "JSONArray[" + idx + "] is not a " + valueType + " (" + value.getClass() + " : " + value + ")."
-                , cause);
+        return new JSONException("JSONArray[" + idx + "] is not a " + valueType + " (" + value.getClass() + " : " + value + ").", cause);
     }
-
 }

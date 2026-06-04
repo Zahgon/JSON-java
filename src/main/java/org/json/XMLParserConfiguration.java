@@ -1,27 +1,25 @@
 package org.json;
+
 /*
 Public Domain.
 */
-
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
-
 /**
  * Configuration object for the XML parser. The configuration is immutable.
  * @author AylwardJ
  */
-@SuppressWarnings({""})
+@SuppressWarnings({ "" })
 public class XMLParserConfiguration extends ParserConfiguration {
 
     /**
      * The default maximum nesting depth when parsing a XML document to JSON.
      */
-//    public static final int DEFAULT_MAXIMUM_NESTING_DEPTH = 512; // We could override
-
+    //    public static final int DEFAULT_MAXIMUM_NESTING_DEPTH = 512; // We could override
     /**
      * Allow user to control how numbers are parsed
      */
@@ -32,12 +30,15 @@ public class XMLParserConfiguration extends ParserConfiguration {
      */
     private boolean keepBooleanAsString;
 
-    /** Original Configuration of the XML Parser. */
-    public static final XMLParserConfiguration ORIGINAL
-        = new XMLParserConfiguration();
-    /** Original configuration of the XML Parser except that values are kept as strings. */
-    public static final XMLParserConfiguration KEEP_STRINGS
-        = new XMLParserConfiguration().withKeepStrings(true);
+    /**
+     * Original Configuration of the XML Parser.
+     */
+    public static final XMLParserConfiguration ORIGINAL = new XMLParserConfiguration();
+
+    /**
+     * Original configuration of the XML Parser except that values are kept as strings.
+     */
+    public static final XMLParserConfiguration KEEP_STRINGS = new XMLParserConfiguration().withKeepStrings(true);
 
     /**
      * The name of the key in a JSON Object that indicates a CDATA section. Historically this has
@@ -71,7 +72,6 @@ public class XMLParserConfiguration extends ParserConfiguration {
      */
     private Set<String> forceList;
 
-
     /**
      * Flag to indicate whether white space should be trimmed when parsing XML.
      * The default behaviour is to trim white space. When this is set to false, inputting XML
@@ -84,7 +84,7 @@ public class XMLParserConfiguration extends ParserConfiguration {
      * Default parser configuration. Does not keep strings (tries to implicitly convert
      * values), and the CDATA Tag Name is "content". Trims whitespace.
      */
-    public XMLParserConfiguration () {
+    public XMLParserConfiguration() {
         super();
         this.cDataTagName = "content";
         this.convertNilAttributeToNull = false;
@@ -102,7 +102,7 @@ public class XMLParserConfiguration extends ParserConfiguration {
      *      This constructor may be removed in a future release.
      */
     @Deprecated
-    public XMLParserConfiguration (final boolean keepStrings) {
+    public XMLParserConfiguration(final boolean keepStrings) {
         this(keepStrings, "content", false);
     }
 
@@ -117,7 +117,7 @@ public class XMLParserConfiguration extends ParserConfiguration {
      *      This constructor may be removed in a future release.
      */
     @Deprecated
-    public XMLParserConfiguration (final String cDataTagName) {
+    public XMLParserConfiguration(final String cDataTagName) {
         this(false, cDataTagName, false);
     }
 
@@ -132,7 +132,7 @@ public class XMLParserConfiguration extends ParserConfiguration {
      *      This constructor may be removed in a future release.
      */
     @Deprecated
-    public XMLParserConfiguration (final boolean keepStrings, final String cDataTagName) {
+    public XMLParserConfiguration(final boolean keepStrings, final String cDataTagName) {
         super(keepStrings, DEFAULT_MAXIMUM_NESTING_DEPTH);
         this.cDataTagName = cDataTagName;
         this.convertNilAttributeToNull = false;
@@ -151,7 +151,7 @@ public class XMLParserConfiguration extends ParserConfiguration {
      *      This constructor may be removed or marked private in a future release.
      */
     @Deprecated
-    public XMLParserConfiguration (final boolean keepStrings, final String cDataTagName, final boolean convertNilAttributeToNull) {
+    public XMLParserConfiguration(final boolean keepStrings, final String cDataTagName, final boolean convertNilAttributeToNull) {
         super(false, DEFAULT_MAXIMUM_NESTING_DEPTH);
         this.keepNumberAsString = keepStrings;
         this.keepBooleanAsString = keepStrings;
@@ -173,9 +173,7 @@ public class XMLParserConfiguration extends ParserConfiguration {
      * @param maxNestingDepth <code>int</code> to limit the nesting depth
      * @param closeEmptyTag <code>boolean</code> to turn on explicit end tag for tag with empty value
      */
-    private XMLParserConfiguration (final boolean keepStrings, final String cDataTagName,
-            final boolean convertNilAttributeToNull, final Map<String, XMLXsiTypeConverter<?>> xsiTypeMap, final Set<String> forceList,
-            final int maxNestingDepth, final boolean closeEmptyTag, final boolean keepNumberAsString, final boolean keepBooleanAsString) {
+    private XMLParserConfiguration(final boolean keepStrings, final String cDataTagName, final boolean convertNilAttributeToNull, final Map<String, XMLXsiTypeConverter<?>> xsiTypeMap, final Set<String> forceList, final int maxNestingDepth, final boolean closeEmptyTag, final boolean keepNumberAsString, final boolean keepBooleanAsString) {
         super(false, maxNestingDepth);
         this.keepNumberAsString = keepNumberAsString;
         this.keepBooleanAsString = keepBooleanAsString;
@@ -191,24 +189,7 @@ public class XMLParserConfiguration extends ParserConfiguration {
      */
     @Override
     protected XMLParserConfiguration clone() {
-        // future modifications to this method should always ensure a "deep"
-        // clone in the case of collections. i.e. if a Map is added as a configuration
-        // item, a new map instance should be created and if possible each value in the
-        // map should be cloned as well. If the values of the map are known to also
-        // be immutable, then a shallow clone of the map is acceptable.
-        final XMLParserConfiguration config = new XMLParserConfiguration(
-                this.keepStrings,
-                this.cDataTagName,
-                this.convertNilAttributeToNull,
-                this.xsiTypeMap,
-                this.forceList,
-                this.maxNestingDepth,
-                this.closeEmptyTag,
-                this.keepNumberAsString,
-                this.keepBooleanAsString
-        );
-        config.shouldTrimWhiteSpace = this.shouldTrimWhiteSpace;
-        return config;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -223,11 +204,7 @@ public class XMLParserConfiguration extends ParserConfiguration {
     @SuppressWarnings("unchecked")
     @Override
     public XMLParserConfiguration withKeepStrings(final boolean newVal) {
-        XMLParserConfiguration newConfig = this.clone();
-        newConfig.keepStrings = newVal;
-        newConfig.keepNumberAsString = newVal;
-        newConfig.keepBooleanAsString = newVal;
-        return newConfig;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -240,10 +217,7 @@ public class XMLParserConfiguration extends ParserConfiguration {
      * @return The existing configuration will not be modified. A new configuration is returned.
      */
     public XMLParserConfiguration withKeepNumberAsString(final boolean newVal) {
-        XMLParserConfiguration newConfig = this.clone();
-        newConfig.keepNumberAsString = newVal;
-        newConfig.keepStrings = newConfig.keepBooleanAsString && newConfig.keepNumberAsString;
-        return newConfig;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -256,10 +230,7 @@ public class XMLParserConfiguration extends ParserConfiguration {
      * @return The existing configuration will not be modified. A new configuration is returned.
      */
     public XMLParserConfiguration withKeepBooleanAsString(final boolean newVal) {
-        XMLParserConfiguration newConfig = this.clone();
-        newConfig.keepBooleanAsString = newVal;
-        newConfig.keepStrings = newConfig.keepBooleanAsString && newConfig.keepNumberAsString;
-        return newConfig;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -270,7 +241,7 @@ public class XMLParserConfiguration extends ParserConfiguration {
      * @return The <code>cDataTagName</code> configuration value.
      */
     public String getcDataTagName() {
-        return this.cDataTagName;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -280,7 +251,7 @@ public class XMLParserConfiguration extends ParserConfiguration {
      * @return The <code>keepStrings</code> configuration value.
      */
     public boolean isKeepNumberAsString() {
-        return this.keepNumberAsString;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -290,7 +261,7 @@ public class XMLParserConfiguration extends ParserConfiguration {
      * @return The <code>keepStrings</code> configuration value.
      */
     public boolean isKeepBooleanAsString() {
-        return this.keepBooleanAsString;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -304,9 +275,7 @@ public class XMLParserConfiguration extends ParserConfiguration {
      * @return The existing configuration will not be modified. A new configuration is returned.
      */
     public XMLParserConfiguration withcDataTagName(final String newVal) {
-        XMLParserConfiguration newConfig = this.clone();
-        newConfig.cDataTagName = newVal;
-        return newConfig;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -317,7 +286,7 @@ public class XMLParserConfiguration extends ParserConfiguration {
      * @return The <code>convertNilAttributeToNull</code> configuration value.
      */
     public boolean isConvertNilAttributeToNull() {
-        return this.convertNilAttributeToNull;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -331,9 +300,7 @@ public class XMLParserConfiguration extends ParserConfiguration {
      * @return The existing configuration will not be modified. A new configuration is returned.
      */
     public XMLParserConfiguration withConvertNilAttributeToNull(final boolean newVal) {
-        XMLParserConfiguration newConfig = this.clone();
-        newConfig.convertNilAttributeToNull = newVal;
-        return newConfig;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -344,7 +311,7 @@ public class XMLParserConfiguration extends ParserConfiguration {
      * @return <code>xsiTypeMap</code> unmodifiable configuration map.
      */
     public Map<String, XMLXsiTypeConverter<?>> getXsiTypeMap() {
-        return this.xsiTypeMap;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -357,10 +324,7 @@ public class XMLParserConfiguration extends ParserConfiguration {
      * @return The existing configuration will not be modified. A new configuration is returned.
      */
     public XMLParserConfiguration withXsiTypeMap(final Map<String, XMLXsiTypeConverter<?>> xsiTypeMap) {
-        XMLParserConfiguration newConfig = this.clone();
-        Map<String, XMLXsiTypeConverter<?>> cloneXsiTypeMap = new HashMap<String, XMLXsiTypeConverter<?>>(xsiTypeMap);
-        newConfig.xsiTypeMap = Collections.unmodifiableMap(cloneXsiTypeMap);
-        return newConfig;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -369,7 +333,7 @@ public class XMLParserConfiguration extends ParserConfiguration {
      * @return <code>forceList</code> unmodifiable configuration set.
      */
     public Set<String> getForceList() {
-        return this.forceList;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -379,10 +343,7 @@ public class XMLParserConfiguration extends ParserConfiguration {
      * @return The existing configuration will not be modified. A new configuration is returned.
      */
     public XMLParserConfiguration withForceList(final Set<String> forceList) {
-        XMLParserConfiguration newConfig = this.clone();
-        Set<String> cloneForceList = new HashSet<String>(forceList);
-        newConfig.forceList = Collections.unmodifiableSet(cloneForceList);
-        return newConfig;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -397,7 +358,7 @@ public class XMLParserConfiguration extends ParserConfiguration {
     @SuppressWarnings("unchecked")
     @Override
     public XMLParserConfiguration withMaxNestingDepth(int maxNestingDepth) {
-        return super.withMaxNestingDepth(maxNestingDepth);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -405,10 +366,8 @@ public class XMLParserConfiguration extends ParserConfiguration {
      * @param closeEmptyTag new value for the closeEmptyTag property
      * @return same instance of configuration with empty tag config updated
      */
-    public XMLParserConfiguration withCloseEmptyTag(boolean closeEmptyTag){
-        XMLParserConfiguration clonedConfiguration = this.clone();
-        clonedConfiguration.closeEmptyTag = closeEmptyTag;
-        return clonedConfiguration;
+    public XMLParserConfiguration withCloseEmptyTag(boolean closeEmptyTag) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -418,10 +377,8 @@ public class XMLParserConfiguration extends ParserConfiguration {
      * @param shouldTrimWhiteSpace boolean to set trimming on or off. Off is default.
      * @return same instance of configuration with empty tag config updated
      */
-    public XMLParserConfiguration withShouldTrimWhitespace(boolean shouldTrimWhiteSpace){
-        XMLParserConfiguration clonedConfiguration = this.clone();
-        clonedConfiguration.shouldTrimWhiteSpace = shouldTrimWhiteSpace;
-        return clonedConfiguration;
+    public XMLParserConfiguration withShouldTrimWhitespace(boolean shouldTrimWhiteSpace) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -430,7 +387,7 @@ public class XMLParserConfiguration extends ParserConfiguration {
      * @return {@code true} if empty XML tags should be automatically closed, {@code false} otherwise.
      */
     public boolean isCloseEmptyTag() {
-        return this.closeEmptyTag;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -439,6 +396,6 @@ public class XMLParserConfiguration extends ParserConfiguration {
      * @return {@code true} if white spaces should be trimmed, {@code false} otherwise.
      */
     public boolean shouldTrimWhiteSpace() {
-        return this.shouldTrimWhiteSpace;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

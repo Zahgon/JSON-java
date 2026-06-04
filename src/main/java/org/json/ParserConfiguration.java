@@ -1,13 +1,14 @@
 package org.json;
+
 /*
 Public Domain.
 */
-
 /**
  * Configuration base object for parsers. The configuration is immutable.
  */
-@SuppressWarnings({""})
+@SuppressWarnings({ "" })
 public class ParserConfiguration {
+
     /**
      * Used to indicate there's no defined limit to the maximum nesting depth when parsing a document.
      */
@@ -53,15 +54,7 @@ public class ParserConfiguration {
      */
     @Override
     protected ParserConfiguration clone() {
-        // future modifications to this method should always ensure a "deep"
-        // clone in the case of collections. i.e. if a Map is added as a configuration
-        // item, a new map instance should be created and if possible each value in the
-        // map should be cloned as well. If the values of the map are known to also
-        // be immutable, then a shallow clone of the map is acceptable.
-        return new ParserConfiguration(
-                this.keepStrings,
-                this.maxNestingDepth
-        );
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -71,7 +64,7 @@ public class ParserConfiguration {
      * @return The <code>keepStrings</code> configuration value.
      */
     public boolean isKeepStrings() {
-        return this.keepStrings;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -84,9 +77,7 @@ public class ParserConfiguration {
      */
     @SuppressWarnings("unchecked")
     public <T extends ParserConfiguration> T withKeepStrings(final boolean newVal) {
-        T newConfig = (T) this.clone();
-        newConfig.keepStrings = newVal;
-        return newConfig;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -96,7 +87,7 @@ public class ParserConfiguration {
      * @return the maximum nesting depth set for this configuration
      */
     public int getMaxNestingDepth() {
-        return maxNestingDepth;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -113,14 +104,6 @@ public class ParserConfiguration {
      */
     @SuppressWarnings("unchecked")
     public <T extends ParserConfiguration> T withMaxNestingDepth(int maxNestingDepth) {
-        T newConfig = (T) this.clone();
-
-        if (maxNestingDepth > UNDEFINED_MAXIMUM_NESTING_DEPTH) {
-            newConfig.maxNestingDepth = maxNestingDepth;
-        } else {
-            newConfig.maxNestingDepth = UNDEFINED_MAXIMUM_NESTING_DEPTH;
-        }
-
-        return newConfig;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

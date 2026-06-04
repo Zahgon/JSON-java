@@ -3,7 +3,6 @@ package org.json;
 /*
 Public Domain.
  */
-
 /**
  * This provides static methods to convert comma (or otherwise) delimited text into a
  * JSONArray, and to convert a JSONArray into comma (or otherwise) delimited text. Comma
@@ -53,7 +52,7 @@ public class CDL {
         } else if (c == '"' || c == '\'') {
             q = c;
             sb = new StringBuilder();
-            for (;;) {
+            for (; ; ) {
                 c = x.next();
                 if (c == q) {
                     //Handle escaped double-quote
@@ -87,7 +86,7 @@ public class CDL {
      * @throws JSONException if a called function fails
      */
     public static JSONArray rowToJSONArray(JSONTokener x) throws JSONException {
-        return rowToJSONArray(x, ',');
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -98,33 +97,7 @@ public class CDL {
      * @throws JSONException if a called function fails
      */
     public static JSONArray rowToJSONArray(JSONTokener x, char delimiter) throws JSONException {
-        JSONArray ja = new JSONArray();
-        for (;;) {
-            String value = getValue(x,delimiter);
-            char c = x.next();
-            if (value != null) {
-                ja.put(value);
-            } else if (ja.length() == 0 && c != delimiter) {
-                return null;
-            } else {
-                // This line accounts for CSV ending with no newline
-                ja.put("");
-            }
-
-            for (;;) {
-                if (c == delimiter) {
-                    break;
-                }
-                if (c != ' ') {
-                    if (c == '\n' || c == '\r' || c == 0) {
-                        return ja;
-                    }
-                    throw x.syntaxError("Bad character '" + c + "' (" +
-                            (int)c + ").");
-                }
-                c = x.next();
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -138,7 +111,7 @@ public class CDL {
      * @throws JSONException if a called function fails
      */
     public static JSONObject rowToJSONObject(JSONArray names, JSONTokener x) throws JSONException {
-        return rowToJSONObject(names, x, ',');
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -153,8 +126,7 @@ public class CDL {
      * @throws JSONException if a called function fails
      */
     public static JSONObject rowToJSONObject(JSONArray names, JSONTokener x, char delimiter) throws JSONException {
-        JSONArray ja = rowToJSONArray(x, delimiter);
-        return ja != null ? ja.toJSONObject(names) :  null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -165,7 +137,7 @@ public class CDL {
      * @return A string ending in NEWLINE.
      */
     public static String rowToString(JSONArray ja) {
-        return rowToString(ja, ',');
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -177,33 +149,7 @@ public class CDL {
      * @return A string ending in NEWLINE.
      */
     public static String rowToString(JSONArray ja, char delimiter) {
-        StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < ja.length(); i += 1) {
-            if (i > 0) {
-                sb.append(delimiter);
-            }
-            Object object = ja.opt(i);
-            if (object != null) {
-                String string = object.toString();
-                if (!string.isEmpty() && (string.indexOf(delimiter) >= 0 ||
-                        string.indexOf('\n') >= 0 || string.indexOf('\r') >= 0 ||
-                        string.indexOf(0) >= 0 || string.charAt(0) == '"')) {
-                    sb.append('"');
-                    int length = string.length();
-                    for (int j = 0; j < length; j += 1) {
-                        char c = string.charAt(j);
-                        if (c >= ' ' && c != '"') {
-                            sb.append(c);
-                        }
-                    }
-                    sb.append('"');
-                } else {
-                    sb.append(string);
-                }
-            }
-        }
-        sb.append('\n');
-        return sb.toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -214,7 +160,7 @@ public class CDL {
      * @throws JSONException if a called function fails
      */
     public static JSONArray toJSONArray(String string) throws JSONException {
-        return toJSONArray(string, ',');
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -226,7 +172,7 @@ public class CDL {
      * @throws JSONException if a called function fails
      */
     public static JSONArray toJSONArray(String string, char delimiter) throws JSONException {
-        return toJSONArray(new JSONTokener(string), delimiter);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -237,7 +183,7 @@ public class CDL {
      * @throws JSONException if a called function fails
      */
     public static JSONArray toJSONArray(JSONTokener x) throws JSONException {
-        return toJSONArray(x, ',');
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -249,7 +195,7 @@ public class CDL {
      * @throws JSONException if a called function fails
      */
     public static JSONArray toJSONArray(JSONTokener x, char delimiter) throws JSONException {
-        return toJSONArray(rowToJSONArray(x, delimiter), x, delimiter);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -261,7 +207,7 @@ public class CDL {
      * @throws JSONException if a called function fails
      */
     public static JSONArray toJSONArray(JSONArray names, String string) throws JSONException {
-        return toJSONArray(names, string, ',');
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -274,7 +220,7 @@ public class CDL {
      * @throws JSONException if a called function fails
      */
     public static JSONArray toJSONArray(JSONArray names, String string, char delimiter) throws JSONException {
-        return toJSONArray(names, new JSONTokener(string), delimiter);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -286,7 +232,7 @@ public class CDL {
      * @throws JSONException if a called function fails
      */
     public static JSONArray toJSONArray(JSONArray names, JSONTokener x) throws JSONException {
-        return toJSONArray(names, x, ',');
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -299,34 +245,8 @@ public class CDL {
      * @throws JSONException if a called function fails
      */
     public static JSONArray toJSONArray(JSONArray names, JSONTokener x, char delimiter) throws JSONException {
-        if (names == null || names.length() == 0) {
-            return null;
-        }
-        JSONArray ja = new JSONArray();
-        for (;;) {
-            JSONObject jo = rowToJSONObject(names, x, delimiter);
-            if (jo == null) {
-                break;
-            }
-            ja.put(jo);
-        }
-        if (ja.length() == 0) {
-            return null;
-        }
-
-        // The following block accounts for empty datasets (no keys or vals)
-        if (ja.length() == 1) {
-            JSONObject j = ja.getJSONObject(0);
-            if (j.length() == 1) {
-                String key = j.keys().next();
-                if ("".equals(key) && "".equals(j.get(key))) {
-                    return null;
-                }
-            }
-        }
-        return ja;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 
     /**
      * Produce a comma delimited text from a JSONArray of JSONObjects. The
@@ -337,7 +257,7 @@ public class CDL {
      * @throws JSONException if a called function fails
      */
     public static String toString(JSONArray ja) throws JSONException {
-        return toString(ja, ',');
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -350,14 +270,7 @@ public class CDL {
      * @throws JSONException if a called function fails
      */
     public static String toString(JSONArray ja, char delimiter) throws JSONException {
-        JSONObject jo = ja.optJSONObject(0);
-        if (jo != null) {
-            JSONArray names = jo.names();
-            if (names != null) {
-                return rowToString(names, delimiter) + toString(names, ja, delimiter);
-            }
-        }
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -370,7 +283,7 @@ public class CDL {
      * @throws JSONException if a called function fails
      */
     public static String toString(JSONArray names, JSONArray ja) throws JSONException {
-        return toString(names, ja, ',');
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -384,16 +297,6 @@ public class CDL {
      * @throws JSONException if a called function fails
      */
     public static String toString(JSONArray names, JSONArray ja, char delimiter) throws JSONException {
-        if (names == null || names.length() == 0) {
-            return null;
-        }
-        StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < ja.length(); i += 1) {
-            JSONObject jo = ja.optJSONObject(i);
-            if (jo != null) {
-                sb.append(rowToString(jo.toJSONArray(names), delimiter));
-            }
-        }
-        return sb.toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

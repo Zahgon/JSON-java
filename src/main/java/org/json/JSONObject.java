@@ -3,7 +3,6 @@ package org.json;
 /*
 Public Domain.
 */
-
 import java.io.Closeable;
 import java.io.IOException;
 import java.io.Writer;
@@ -75,6 +74,7 @@ import java.lang.reflect.GenericArrayType;
  * @version 2016-08-15
  */
 public class JSONObject {
+
     /**
      * JSONObject.NULL is equivalent to the value that JavaScript calls null,
      * whilst Java's null is equivalent to the value that JavaScript calls
@@ -93,8 +93,9 @@ public class JSONObject {
         @Override
         @SuppressWarnings("lgtm[java/unchecked-cast-in-equals]")
         public boolean equals(Object object) {
-            return object == null || object == this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
+
         /**
          * A Null object is equal to the null value and to itself.
          *
@@ -102,7 +103,7 @@ public class JSONObject {
          */
         @Override
         public int hashCode() {
-            return 0;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         /**
@@ -112,7 +113,7 @@ public class JSONObject {
          */
         @Override
         public String toString() {
-            return "null";
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -133,7 +134,7 @@ public class JSONObject {
      * @return The class object representing the type of the underlying Map.
      */
     public Class<? extends Map> getMapType() {
-        return map.getClass();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -148,13 +149,7 @@ public class JSONObject {
      * Set of method names that should be excluded when identifying record-style accessors.
      * These are common bean/Object method names that are not property accessors.
      */
-    private static final Set<String> EXCLUDED_RECORD_METHOD_NAMES = Collections.unmodifiableSet(
-            new HashSet<String>(Arrays.asList(
-                    "get", "is", "set",
-                    "toString", "hashCode", "equals", "clone",
-                    "notify", "notifyAll", "wait"
-            ))
-    );
+    private static final Set<String> EXCLUDED_RECORD_METHOD_NAMES = Collections.unmodifiableSet(new HashSet<String>(Arrays.asList("get", "is", "set", "toString", "hashCode", "equals", "clone", "notify", "notifyAll", "wait")));
 
     /**
      * Construct an empty JSONObject.
@@ -179,12 +174,13 @@ public class JSONObject {
      * @param names
      *            An array of strings.
      */
-    public JSONObject(JSONObject jo, String ... names) {
+    public JSONObject(JSONObject jo, String... names) {
         this(names.length);
         for (int i = 0; i < names.length; i += 1) {
             try {
                 this.putOnce(names[i], jo.opt(names[i]));
-            } catch (Exception ignore) { // exception thrown for missing key
+            } catch (Exception ignore) {
+                // exception thrown for missing key
             }
         }
     }
@@ -216,11 +212,10 @@ public class JSONObject {
     public JSONObject(JSONTokener x, JSONParserConfiguration jsonParserConfiguration) throws JSONException {
         this();
         boolean isInitial = x.getPrevious() == 0;
-
         if (x.nextClean() != '{') {
             throw x.syntaxError("A JSONObject text must begin with '{'");
         }
-        for (;;) {
+        for (; ; ) {
             if (parseJSONObject(x, jsonParserConfiguration, isInitial)) {
                 return;
             }
@@ -240,8 +235,7 @@ public class JSONObject {
         String key;
         boolean doneParsing = false;
         char c = jsonTokener.nextClean();
-
-        switch (c) {
+        switch(c) {
             case 0:
                 throw jsonTokener.syntaxError("A JSONObject text must end with '}'");
             case '}':
@@ -253,15 +247,12 @@ public class JSONObject {
                 obj = jsonTokener.nextSimpleValue(c);
                 key = obj.toString();
         }
-
         checkKeyForStrictMode(jsonTokener, jsonParserConfiguration, obj);
-
         // The key is followed by ':'.
         c = jsonTokener.nextClean();
         if (c != ':') {
             throw jsonTokener.syntaxError("Expected a ':' after a key");
         }
-
         // Use syntaxError(..) to include error location
         if (key != null) {
             // Check if key exists
@@ -269,19 +260,16 @@ public class JSONObject {
             if (keyExists && !jsonParserConfiguration.isOverwriteDuplicateKey()) {
                 throw jsonTokener.syntaxError("Duplicate key \"" + key + "\"");
             }
-
             Object value = jsonTokener.nextValue();
             // Only add value if non-null
             if (value != null) {
                 this.put(key, value);
             }
         }
-
         // Pairs are separated by ','.
         if (parseEndOfKeyValuePair(jsonTokener, jsonParserConfiguration, isInitial)) {
             doneParsing = true;
         }
-
         return doneParsing;
     }
 
@@ -293,7 +281,7 @@ public class JSONObject {
      * @return
      */
     private static boolean parseEndOfKeyValuePair(JSONTokener jsonTokener, JSONParserConfiguration jsonParserConfiguration, boolean isInitial) {
-        switch (jsonTokener.nextClean()) {
+        switch(jsonTokener.nextClean()) {
             case ';':
                 // In strict mode semicolon is not a valid separator
                 if (jsonParserConfiguration.isStrictMode()) {
@@ -335,13 +323,13 @@ public class JSONObject {
      */
     private static void checkKeyForStrictMode(JSONTokener jsonTokener, JSONParserConfiguration jsonParserConfiguration, Object obj) {
         if (jsonParserConfiguration != null && jsonParserConfiguration.isStrictMode()) {
-            if(obj instanceof Boolean) {
+            if (obj instanceof Boolean) {
                 throw jsonTokener.syntaxError(String.format("Strict mode error: key '%s' cannot be boolean", obj.toString()));
             }
-            if(obj == JSONObject.NULL) {
+            if (obj == JSONObject.NULL) {
                 throw jsonTokener.syntaxError(String.format("Strict mode error: key '%s' cannot be null", obj.toString()));
             }
-            if(obj instanceof Number) {
+            if (obj instanceof Number) {
                 throw jsonTokener.syntaxError(String.format("Strict mode error: key '%s' cannot be number", obj.toString()));
             }
         }
@@ -359,7 +347,7 @@ public class JSONObject {
      *            If a key in the map is <code>null</code>
      */
     public JSONObject(Map<?, ?> m) {
-      this(m, 0, new JSONParserConfiguration());
+        this(m, 0, new JSONParserConfiguration());
     }
 
     /**
@@ -380,16 +368,16 @@ public class JSONObject {
      */
     private JSONObject(Map<?, ?> m, int recursionDepth, JSONParserConfiguration jsonParserConfiguration) {
         if (recursionDepth > jsonParserConfiguration.getMaxNestingDepth()) {
-          throw new JSONException("JSONObject has reached recursion depth limit of " + jsonParserConfiguration.getMaxNestingDepth());
+            throw new JSONException("JSONObject has reached recursion depth limit of " + jsonParserConfiguration.getMaxNestingDepth());
         }
         if (m == null) {
             this.map = new HashMap<String, Object>();
         } else {
             this.map = new HashMap<String, Object>(m.size());
-        	for (final Entry<?, ?> e : m.entrySet()) {
-        	    if(e.getKey() == null) {
-        	        throw new NullPointerException("Null key.");
-        	    }
+            for (final Entry<?, ?> e : m.entrySet()) {
+                if (e.getKey() == null) {
+                    throw new NullPointerException("Null key.");
+                }
                 final Object value = e.getValue();
                 if (value != null || jsonParserConfiguration.isUseNativeNulls()) {
                     testValidity(value);
@@ -487,7 +475,7 @@ public class JSONObject {
      *            An array of strings, the names of the fields to be obtained
      *            from the object.
      */
-    public JSONObject(Object object, String ... names) {
+    public JSONObject(Object object, String... names) {
         this(names.length);
         Class<?> c = object.getClass();
         for (int i = 0; i < names.length; i += 1) {
@@ -546,20 +534,15 @@ public class JSONObject {
      */
     public JSONObject(String baseName, Locale locale) throws JSONException {
         this();
-        ResourceBundle bundle = ResourceBundle.getBundle(baseName, locale,
-                Thread.currentThread().getContextClassLoader());
-
-// Iterate through the keys in the bundle.
-
+        ResourceBundle bundle = ResourceBundle.getBundle(baseName, locale, Thread.currentThread().getContextClassLoader());
+        // Iterate through the keys in the bundle.
         Enumeration<String> keys = bundle.getKeys();
         while (keys.hasMoreElements()) {
             Object key = keys.nextElement();
             if (key != null) {
-
-// Go through the path, ensuring that there is a nested JSONObject for each
-// segment except the last. Add the value using the last segment's name into
-// the deepest nested JSONObject.
-
+                // Go through the path, ensuring that there is a nested JSONObject for each
+                // segment except the last. Add the value using the last segment's name into
+                // the deepest nested JSONObject.
                 String[] path = ((String) key).split("\\.");
                 int last = path.length - 1;
                 JSONObject target = this;
@@ -584,7 +567,7 @@ public class JSONObject {
      *
      * @param initialCapacity initial capacity of the internal map.
      */
-    protected JSONObject(int initialCapacity){
+    protected JSONObject(int initialCapacity) {
         this.map = new HashMap<String, Object>(initialCapacity);
     }
 
@@ -610,18 +593,7 @@ public class JSONObject {
      *            If the key is <code>null</code>.
      */
     public JSONObject accumulate(String key, Object value) throws JSONException {
-        testValidity(value);
-        Object object = this.opt(key);
-        if (object == null) {
-            this.put(key,
-                    value instanceof JSONArray ? new JSONArray().put(value)
-                            : value);
-        } else if (object instanceof JSONArray) {
-            ((JSONArray) object).put(value);
-        } else {
-            this.put(key, new JSONArray().put(object).put(value));
-        }
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -642,16 +614,7 @@ public class JSONObject {
      *            If the key is <code>null</code>.
      */
     public JSONObject append(String key, Object value) throws JSONException {
-        testValidity(value);
-        Object object = this.opt(key);
-        if (object == null) {
-            this.put(key, new JSONArray().put(value));
-        } else if (object instanceof JSONArray) {
-            this.put(key, ((JSONArray) object).put(value));
-        } else {
-            throw wrongValueFormatException(key, "JSONArray", null, null);
-        }
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -663,23 +626,7 @@ public class JSONObject {
      * @return A String.
      */
     public static String doubleToString(double d) {
-        if (Double.isInfinite(d) || Double.isNaN(d)) {
-            return "null";
-        }
-
-        // Shave off trailing zeros and decimal point, if possible.
-        String string = Double.toString(d);
-        // idx = 0 case is covered by behavior of Double.toString()
-        if (string.indexOf('.') > 0 && string.indexOf('e') < 0
-                && string.indexOf('E') < 0) {
-            while (string.endsWith("0")) {
-                string = string.substring(0, string.length() - 1);
-            }
-            if (string.endsWith(".")) {
-                string = string.substring(0, string.length() - 1);
-            }
-        }
-        return string;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -692,14 +639,7 @@ public class JSONObject {
      *             if the key is not found.
      */
     public Object get(String key) throws JSONException {
-        if (key == null) {
-            throw new JSONException("Null key.");
-        }
-        Object object = this.opt(key);
-        if (object == null) {
-            throw new JSONException("JSONObject[" + quote(key) + "] not found.");
-        }
-        return object;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -717,14 +657,7 @@ public class JSONObject {
      *             to an enum.
      */
     public <E extends Enum<E>> E getEnum(Class<E> clazz, String key) throws JSONException {
-        E val = optEnum(clazz, key);
-        if(val==null) {
-            // JSONException should really take a throwable argument.
-            // If it did, I would re-implement this with the Enum.valueOf
-            // method and place any thrown exception in the JSONException
-            throw wrongValueFormatException(key, "enum of type " + quote(clazz.getSimpleName()), opt(key), null);
-        }
-        return val;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -738,15 +671,7 @@ public class JSONObject {
      *             "false".
      */
     public boolean getBoolean(String key) throws JSONException {
-        Object object = this.get(key);
-        if (Boolean.FALSE.equals(object)
-                || (object instanceof String && "false".equalsIgnoreCase((String) object))) {
-            return false;
-        } else if (Boolean.TRUE.equals(object)
-                || (object instanceof String && "true".equalsIgnoreCase((String) object))) {
-            return true;
-        }
-        throw wrongValueFormatException(key, "Boolean", object, null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -760,12 +685,7 @@ public class JSONObject {
      *             be converted to BigInteger.
      */
     public BigInteger getBigInteger(String key) throws JSONException {
-        Object object = this.get(key);
-        BigInteger ret = objectToBigInteger(object, null);
-        if (ret != null) {
-            return ret;
-        }
-        throw wrongValueFormatException(key, "BigInteger", object, null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -782,12 +702,7 @@ public class JSONObject {
      *             cannot be converted to BigDecimal.
      */
     public BigDecimal getBigDecimal(String key) throws JSONException {
-        Object object = this.get(key);
-        BigDecimal ret = objectToBigDecimal(object, null);
-        if (ret != null) {
-            return ret;
-        }
-        throw wrongValueFormatException(key, "BigDecimal", object, null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -801,15 +716,7 @@ public class JSONObject {
      *             object and cannot be converted to a number.
      */
     public double getDouble(String key) throws JSONException {
-        final Object object = this.get(key);
-        if(object instanceof Number) {
-            return ((Number)object).doubleValue();
-        }
-        try {
-            return Double.parseDouble(object.toString());
-        } catch (Exception e) {
-            throw wrongValueFormatException(key, "double", object, e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -823,15 +730,7 @@ public class JSONObject {
      *             object and cannot be converted to a number.
      */
     public float getFloat(String key) throws JSONException {
-        final Object object = this.get(key);
-        if(object instanceof Number) {
-            return ((Number)object).floatValue();
-        }
-        try {
-            return Float.parseFloat(object.toString());
-        } catch (Exception e) {
-            throw wrongValueFormatException(key, "float", object, e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -845,15 +744,7 @@ public class JSONObject {
      *             object and cannot be converted to a number.
      */
     public Number getNumber(String key) throws JSONException {
-        Object object = this.get(key);
-        try {
-            if (object instanceof Number) {
-                return (Number)object;
-            }
-            return stringToNumber(object.toString());
-        } catch (Exception e) {
-            throw wrongValueFormatException(key, "number", object, e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -867,15 +758,7 @@ public class JSONObject {
      *             to an integer.
      */
     public int getInt(String key) throws JSONException {
-        final Object object = this.get(key);
-        if(object instanceof Number) {
-            return ((Number)object).intValue();
-        }
-        try {
-            return Integer.parseInt(object.toString());
-        } catch (Exception e) {
-            throw wrongValueFormatException(key, "int", object, e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -888,11 +771,7 @@ public class JSONObject {
      *             if the key is not found or if the value is not a JSONArray.
      */
     public JSONArray getJSONArray(String key) throws JSONException {
-        Object object = this.get(key);
-        if (object instanceof JSONArray) {
-            return (JSONArray) object;
-        }
-        throw wrongValueFormatException(key, "JSONArray", object, null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -905,11 +784,7 @@ public class JSONObject {
      *             if the key is not found or if the value is not a JSONObject.
      */
     public JSONObject getJSONObject(String key) throws JSONException {
-        Object object = this.get(key);
-        if (object instanceof JSONObject) {
-            return (JSONObject) object;
-        }
-        throw wrongValueFormatException(key, "JSONObject", object, null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -923,15 +798,7 @@ public class JSONObject {
      *             to a long.
      */
     public long getLong(String key) throws JSONException {
-        final Object object = this.get(key);
-        if(object instanceof Number) {
-            return ((Number)object).longValue();
-        }
-        try {
-            return Long.parseLong(object.toString());
-        } catch (Exception e) {
-            throw wrongValueFormatException(key, "long", object, e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -942,10 +809,7 @@ public class JSONObject {
      * @return An array of field names, or null if there are no names.
      */
     public static String[] getNames(JSONObject jo) {
-        if (jo.isEmpty()) {
-            return null;
-        }
-        return jo.keySet().toArray(new String[jo.length()]);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -956,20 +820,7 @@ public class JSONObject {
      * @return An array of field names, or null if there are no names.
      */
     public static String[] getNames(Object object) {
-        if (object == null) {
-            return null;
-        }
-        Class<?> klass = object.getClass();
-        Field[] fields = klass.getFields();
-        int length = fields.length;
-        if (length == 0) {
-            return null;
-        }
-        String[] names = new String[length];
-        for (int i = 0; i < length; i += 1) {
-            names[i] = fields[i].getName();
-        }
-        return names;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -982,11 +833,7 @@ public class JSONObject {
      *             if there is no string value for the key.
      */
     public String getString(String key) throws JSONException {
-        Object object = this.get(key);
-        if (object instanceof String) {
-            return (String) object;
-        }
-        throw wrongValueFormatException(key, "string", object, null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -997,7 +844,7 @@ public class JSONObject {
      * @return true if the key exists in the JSONObject.
      */
     public boolean has(String key) {
-        return this.map.containsKey(key);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1016,25 +863,7 @@ public class JSONObject {
      *             Integer, Long, Double, or Float.
      */
     public JSONObject increment(String key) throws JSONException {
-        Object value = this.opt(key);
-        if (value == null) {
-            this.put(key, 1);
-        } else if (value instanceof Integer) {
-            this.put(key, ((Integer) value).intValue() + 1);
-        } else if (value instanceof Long) {
-            this.put(key, ((Long) value).longValue() + 1L);
-        } else if (value instanceof BigInteger) {
-            this.put(key, ((BigInteger)value).add(BigInteger.ONE));
-        } else if (value instanceof Float) {
-            this.put(key, ((Float) value).floatValue() + 1.0f);
-        } else if (value instanceof Double) {
-            this.put(key, ((Double) value).doubleValue() + 1.0d);
-        } else if (value instanceof BigDecimal) {
-            this.put(key, ((BigDecimal)value).add(BigDecimal.ONE));
-        } else {
-            throw new JSONException("Unable to increment [" + quote(key) + "].");
-        }
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1047,7 +876,7 @@ public class JSONObject {
      *        is the JSONObject.NULL object.
      */
     public boolean isNull(String key) {
-        return JSONObject.NULL.equals(this.opt(key));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1059,7 +888,7 @@ public class JSONObject {
      * @return An iterator of the keys.
      */
     public Iterator<String> keys() {
-        return this.keySet().iterator();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1071,7 +900,7 @@ public class JSONObject {
      * @return A keySet.
      */
     public Set<String> keySet() {
-        return this.map.keySet();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1087,7 +916,7 @@ public class JSONObject {
      * @return An Entry Set
      */
     protected Set<Entry<String, Object>> entrySet() {
-        return this.map.entrySet();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1096,7 +925,7 @@ public class JSONObject {
      * @return The number of keys in the JSONObject.
      */
     public int length() {
-        return this.map.size();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1104,7 +933,7 @@ public class JSONObject {
      * The JSONObject will be empty after this call returns.
      */
     public void clear() {
-        this.map.clear();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1113,7 +942,7 @@ public class JSONObject {
      * @return true if JSONObject is empty, otherwise false.
      */
     public boolean isEmpty() {
-        return this.map.isEmpty();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1124,10 +953,7 @@ public class JSONObject {
      *        is empty.
      */
     public JSONArray names() {
-    	if(this.map.isEmpty()) {
-    		return null;
-    	}
-        return new JSONArray(this.map.keySet());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1140,24 +966,7 @@ public class JSONObject {
      *             If n is a non-finite number.
      */
     public static String numberToString(Number number) throws JSONException {
-        if (number == null) {
-            throw new JSONException("Null pointer");
-        }
-        testValidity(number);
-
-        // Shave off trailing zeros and decimal point, if possible.
-        String string = number.toString();
-        // idx = 0 case is covered by behavior of .toString()
-        if (string.indexOf('.') > 0 && string.indexOf('e') < 0
-                && string.indexOf('E') < 0) {
-            while (string.endsWith("0")) {
-                string = string.substring(0, string.length() - 1);
-            }
-            if (string.endsWith(".")) {
-                string = string.substring(0, string.length() - 1);
-            }
-        }
-        return string;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1168,7 +977,7 @@ public class JSONObject {
      * @return An object which is the value, or null if there is no value.
      */
     public Object opt(String key) {
-        return key == null ? null : this.map.get(key);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1183,7 +992,7 @@ public class JSONObject {
      * @return The enum value associated with the key or null if not found
      */
     public <E extends Enum<E>> E optEnum(Class<E> clazz, String key) {
-        return this.optEnum(clazz, key, null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1201,23 +1010,7 @@ public class JSONObject {
      *            if the value is not found or cannot be assigned to <code>clazz</code>
      */
     public <E extends Enum<E>> E optEnum(Class<E> clazz, String key, E defaultValue) {
-        try {
-            Object val = this.opt(key);
-            if (NULL.equals(val)) {
-                return defaultValue;
-            }
-            if (clazz.isAssignableFrom(val.getClass())) {
-                // we just checked it!
-                @SuppressWarnings("unchecked")
-                E myE = (E) val;
-                return myE;
-            }
-            return Enum.valueOf(clazz, val.toString());
-        } catch (IllegalArgumentException e) {
-            return defaultValue;
-        } catch (NullPointerException e) {
-            return defaultValue;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1229,7 +1022,7 @@ public class JSONObject {
      * @return The truth.
      */
     public boolean optBoolean(String key) {
-        return this.optBoolean(key, false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1244,19 +1037,7 @@ public class JSONObject {
      * @return The truth.
      */
     public boolean optBoolean(String key, boolean defaultValue) {
-        Object val = this.opt(key);
-        if (NULL.equals(val)) {
-            return defaultValue;
-        }
-        if (val instanceof Boolean){
-            return ((Boolean) val).booleanValue();
-        }
-        try {
-            // we'll use the get anyway because it does string conversion.
-            return this.getBoolean(key);
-        } catch (Exception e) {
-            return defaultValue;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1268,7 +1049,7 @@ public class JSONObject {
      * @return The truth.
      */
     public Boolean optBooleanObject(String key) {
-        return this.optBooleanObject(key, false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1283,19 +1064,7 @@ public class JSONObject {
      * @return The truth.
      */
     public Boolean optBooleanObject(String key, Boolean defaultValue) {
-        Object val = this.opt(key);
-        if (NULL.equals(val)) {
-            return defaultValue;
-        }
-        if (val instanceof Boolean){
-            return ((Boolean) val).booleanValue();
-        }
-        try {
-            // we'll use the get anyway because it does string conversion.
-            return this.getBoolean(key);
-        } catch (Exception e) {
-            return defaultValue;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1313,8 +1082,7 @@ public class JSONObject {
      * @return An object which is the value.
      */
     public BigDecimal optBigDecimal(String key, BigDecimal defaultValue) {
-        Object val = this.opt(key);
-        return objectToBigDecimal(val, defaultValue);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1324,7 +1092,7 @@ public class JSONObject {
      *          to convert.
      */
     static BigDecimal objectToBigDecimal(Object val, BigDecimal defaultValue) {
-        return objectToBigDecimal(val, defaultValue, true);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1336,37 +1104,7 @@ public class JSONObject {
      *          to convert.
      */
     static BigDecimal objectToBigDecimal(Object val, BigDecimal defaultValue, boolean exact) {
-        if (NULL.equals(val)) {
-            return defaultValue;
-        }
-        if (val instanceof BigDecimal){
-            return (BigDecimal) val;
-        }
-        if (val instanceof BigInteger){
-            return new BigDecimal((BigInteger) val);
-        }
-        if (val instanceof Double || val instanceof Float){
-            if (!numberIsFinite((Number)val)) {
-                return defaultValue;
-            }
-            if (exact) {
-                return new BigDecimal(((Number)val).doubleValue());
-            }
-            // use the string constructor so that we maintain "nice" values for doubles and floats
-            // the double constructor will translate doubles to "exact" values instead of the likely
-            // intended representation
-            return new BigDecimal(val.toString());
-        }
-        if (val instanceof Long || val instanceof Integer
-                || val instanceof Short || val instanceof Byte){
-            return new BigDecimal(((Number) val).longValue());
-        }
-        // don't check if it's a string in case of unchecked Number subclasses
-        try {
-            return new BigDecimal(val.toString());
-        } catch (Exception e) {
-            return defaultValue;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1381,8 +1119,7 @@ public class JSONObject {
      * @return An object which is the value.
      */
     public BigInteger optBigInteger(String key, BigInteger defaultValue) {
-        Object val = this.opt(key);
-        return objectToBigInteger(val, defaultValue);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1392,42 +1129,7 @@ public class JSONObject {
      *          to convert.
      */
     static BigInteger objectToBigInteger(Object val, BigInteger defaultValue) {
-        if (NULL.equals(val)) {
-            return defaultValue;
-        }
-        if (val instanceof BigInteger){
-            return (BigInteger) val;
-        }
-        if (val instanceof BigDecimal){
-            return ((BigDecimal) val).toBigInteger();
-        }
-        if (val instanceof Double || val instanceof Float){
-            if (!numberIsFinite((Number)val)) {
-                return defaultValue;
-            }
-            return BigDecimal.valueOf(((Number) val).doubleValue()).toBigInteger();
-        }
-        if (val instanceof Long || val instanceof Integer
-                || val instanceof Short || val instanceof Byte){
-            return BigInteger.valueOf(((Number) val).longValue());
-        }
-        // don't check if it's a string in case of unchecked Number subclasses
-        try {
-            /**
-             * the other opt functions handle implicit conversions, i.e.
-             * jo.put("double",1.1d);
-             * jo.optInt("double"); -- will return 1, not an error
-             * this conversion to BigDecimal then to BigInteger is to maintain
-             * that type cast support that may truncate the decimal.
-             */
-            final String valStr = val.toString();
-            if(isDecimalNotation(valStr)) {
-                return new BigDecimal(valStr).toBigInteger();
-            }
-            return new BigInteger(valStr);
-        } catch (Exception e) {
-            return defaultValue;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1440,7 +1142,7 @@ public class JSONObject {
      * @return An object which is the value.
      */
     public double optDouble(String key) {
-        return this.optDouble(key, Double.NaN);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1455,11 +1157,7 @@ public class JSONObject {
      * @return An object which is the value.
      */
     public double optDouble(String key, double defaultValue) {
-        Number val = this.optNumber(key);
-        if (val == null) {
-            return defaultValue;
-        }
-        return val.doubleValue();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1472,7 +1170,7 @@ public class JSONObject {
      * @return An object which is the value.
      */
     public Double optDoubleObject(String key) {
-        return this.optDoubleObject(key, Double.NaN);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1487,11 +1185,7 @@ public class JSONObject {
      * @return An object which is the value.
      */
     public Double optDoubleObject(String key, Double defaultValue) {
-        Number val = this.optNumber(key);
-        if (val == null) {
-            return defaultValue;
-        }
-        return val.doubleValue();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1504,7 +1198,7 @@ public class JSONObject {
      * @return The value.
      */
     public float optFloat(String key) {
-        return this.optFloat(key, Float.NaN);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1519,11 +1213,7 @@ public class JSONObject {
      * @return The value.
      */
     public float optFloat(String key, float defaultValue) {
-        Number val = this.optNumber(key);
-        if (val == null) {
-            return defaultValue;
-        }
-        return val.floatValue();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1536,7 +1226,7 @@ public class JSONObject {
      * @return The object.
      */
     public Float optFloatObject(String key) {
-        return this.optFloatObject(key, Float.NaN);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1551,11 +1241,7 @@ public class JSONObject {
      * @return The object.
      */
     public Float optFloatObject(String key, Float defaultValue) {
-        Number val = this.optNumber(key);
-        if (val == null) {
-            return defaultValue;
-        }
-        return val.floatValue();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1568,7 +1254,7 @@ public class JSONObject {
      * @return An object which is the value.
      */
     public int optInt(String key) {
-        return this.optInt(key, 0);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1583,11 +1269,7 @@ public class JSONObject {
      * @return An object which is the value.
      */
     public int optInt(String key, int defaultValue) {
-        final Number val = this.optNumber(key, null);
-        if (val == null) {
-            return defaultValue;
-        }
-        return val.intValue();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1600,7 +1282,7 @@ public class JSONObject {
      * @return An object which is the value.
      */
     public Integer optIntegerObject(String key) {
-        return this.optIntegerObject(key, 0);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1615,11 +1297,7 @@ public class JSONObject {
      * @return An object which is the value.
      */
     public Integer optIntegerObject(String key, Integer defaultValue) {
-        final Number val = this.optNumber(key, null);
-        if (val == null) {
-            return defaultValue;
-        }
-        return val.intValue();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1631,7 +1309,7 @@ public class JSONObject {
      * @return A JSONArray which is the value.
      */
     public JSONArray optJSONArray(String key) {
-        return this.optJSONArray(key, null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1645,8 +1323,7 @@ public class JSONObject {
      * @return A JSONArray which is the value.
      */
     public JSONArray optJSONArray(String key, JSONArray defaultValue) {
-        Object object = this.opt(key);
-        return object instanceof JSONArray ? (JSONArray) object : defaultValue;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1657,7 +1334,9 @@ public class JSONObject {
      *            A key string.
      * @return A JSONObject which is the value.
      */
-    public JSONObject optJSONObject(String key) { return this.optJSONObject(key, null); }
+    public JSONObject optJSONObject(String key) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
     /**
      * Get an optional JSONObject associated with a key, or the default if there
@@ -1670,8 +1349,7 @@ public class JSONObject {
      * @return An JSONObject which is the value.
      */
     public JSONObject optJSONObject(String key, JSONObject defaultValue) {
-        Object object = this.opt(key);
-        return object instanceof JSONObject ? (JSONObject) object : defaultValue;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1684,7 +1362,7 @@ public class JSONObject {
      * @return An object which is the value.
      */
     public long optLong(String key) {
-        return this.optLong(key, 0);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1699,12 +1377,7 @@ public class JSONObject {
      * @return An object which is the value.
      */
     public long optLong(String key, long defaultValue) {
-        final Number val = this.optNumber(key, null);
-        if (val == null) {
-            return defaultValue;
-        }
-
-        return val.longValue();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1717,7 +1390,7 @@ public class JSONObject {
      * @return An object which is the value.
      */
     public Long optLongObject(String key) {
-        return this.optLongObject(key, 0L);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1732,12 +1405,7 @@ public class JSONObject {
      * @return An object which is the value.
      */
     public Long optLongObject(String key, Long defaultValue) {
-        final Number val = this.optNumber(key, null);
-        if (val == null) {
-            return defaultValue;
-        }
-
-        return val.longValue();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1751,7 +1419,7 @@ public class JSONObject {
      * @return An object which is the value.
      */
     public Number optNumber(String key) {
-        return this.optNumber(key, null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1767,19 +1435,7 @@ public class JSONObject {
      * @return An object which is the value.
      */
     public Number optNumber(String key, Number defaultValue) {
-        Object val = this.opt(key);
-        if (NULL.equals(val)) {
-            return defaultValue;
-        }
-        if (val instanceof Number){
-            return (Number) val;
-        }
-
-        try {
-            return stringToNumber(val.toString());
-        } catch (Exception e) {
-            return defaultValue;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1792,7 +1448,7 @@ public class JSONObject {
      * @return A string which is the value.
      */
     public String optString(String key) {
-        return this.optString(key, "");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1806,8 +1462,7 @@ public class JSONObject {
      * @return A string which is the value.
      */
     public String optString(String key, String defaultValue) {
-        Object object = this.opt(key);
-        return NULL.equals(object) ? defaultValue : object.toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -1833,12 +1488,9 @@ public class JSONObject {
      */
     private void populateMap(Object bean, Set<Object> objectsRecord, JSONParserConfiguration jsonParserConfiguration) {
         Class<?> klass = bean.getClass();
-
         // If klass is a System class then set includeSuperClass to false.
-        
         // Check if this is a Java record type
         boolean isRecord = isRecordType(klass);
-
         Method[] methods = getMethods(klass);
         for (final Method method : methods) {
             if (isValidMethod(method)) {
@@ -1858,8 +1510,7 @@ public class JSONObject {
      * @param method method being processed
      * @param key name of the method
      */
-    private void processMethod(Object bean, Set<Object> objectsRecord, JSONParserConfiguration jsonParserConfiguration,
-                               Method method, String key) {
+    private void processMethod(Object bean, Set<Object> objectsRecord, JSONParserConfiguration jsonParserConfiguration, Method method, String key) {
         try {
             final Object result = method.invoke(bean);
             if (result != null || jsonParserConfiguration.isUseNativeNulls()) {
@@ -1869,14 +1520,10 @@ public class JSONObject {
                 if (objectsRecord.contains(result)) {
                     throw recursivelyDefinedObjectException(key);
                 }
-
                 objectsRecord.add(result);
-
                 testValidity(result);
                 this.map.put(key, wrap(result, objectsRecord));
-
                 objectsRecord.remove(result);
-
                 closeClosable(result);
             }
         } catch (IllegalAccessException ignore) {
@@ -1892,7 +1539,7 @@ public class JSONObject {
      * Checks if a class is a Java record type.
      * This uses reflection to check for the isRecord() method which was introduced in Java 16.
      * This approach works even when running on Java 6+ JVM.
-     * 
+     *
      * @param klass the class to check
      * @return true if the class is a record type, false otherwise
      */
@@ -1918,13 +1565,11 @@ public class JSONObject {
      */
     private static Method[] getMethods(Class<?> klass) {
         boolean includeSuperClass = klass.getClassLoader() != null;
-
         return includeSuperClass ? klass.getMethods() : klass.getDeclaredMethods();
     }
 
     private static boolean isValidMethodName(String name) {
-        return !"getClass".equals(name) 
-                && !"getDeclaringClass".equals(name);
+        return !"getClass".equals(name) && !"getDeclaringClass".equals(name);
     }
 
     private static String getKeyNameFromMethod(Method method, boolean isRecordType) {
@@ -1972,7 +1617,7 @@ public class JSONObject {
     /**
      * Checks if a method is a record-style accessor.
      * Record accessors have lowercase names without get/is prefixes and are not inherited from standard Java classes.
-     * 
+     *
      * @param methodName the name of the method
      * @param method the method to check
      * @return true if this is a record-style accessor, false otherwise
@@ -1981,21 +1626,17 @@ public class JSONObject {
         if (methodName.isEmpty() || !Character.isLowerCase(methodName.charAt(0))) {
             return false;
         }
-        
         // Exclude common bean/Object method names
         if (EXCLUDED_RECORD_METHOD_NAMES.contains(methodName)) {
             return false;
         }
-        
         Class<?> declaringClass = method.getDeclaringClass();
         if (declaringClass == null || declaringClass == Object.class) {
             return false;
         }
-        
         if (Enum.class.isAssignableFrom(declaringClass) || Number.class.isAssignableFrom(declaringClass)) {
             return false;
         }
-        
         String className = declaringClass.getName();
         return !className.startsWith("java.") && !className.startsWith("javax.");
     }
@@ -2016,12 +1657,7 @@ public class JSONObject {
      */
     private static boolean isValidMethod(Method method) {
         final int modifiers = method.getModifiers();
-        return Modifier.isPublic(modifiers)
-                && !Modifier.isStatic(modifiers)
-                && method.getParameterTypes().length == 0
-                && !method.isBridge()
-                && method.getReturnType() != Void.TYPE
-                && isValidMethodName(method.getName());
+        return Modifier.isPublic(modifiers) && !Modifier.isStatic(modifiers) && method.getParameterTypes().length == 0 && !method.isBridge() && method.getReturnType() != Void.TYPE && isValidMethodName(method.getName());
     }
 
     /**
@@ -2060,17 +1696,14 @@ public class JSONObject {
         if (m == null || annotationClass == null) {
             return null;
         }
-
         if (m.isAnnotationPresent(annotationClass)) {
             return m.getAnnotation(annotationClass);
         }
-
         // If we've already reached the Object class, return null;
         Class<?> c = m.getDeclaringClass();
         if (c.getSuperclass() == null) {
             return null;
         }
-
         // check directly implemented interfaces for the method being checked
         for (Class<?> i : c.getInterfaces()) {
             try {
@@ -2082,15 +1715,11 @@ public class JSONObject {
                 // ignore this excpetion
             }
         }
-
         // If the superclass is Object, no annotations will be found any more
         if (Object.class.equals(c.getSuperclass()))
             return null;
-
         try {
-            return getAnnotation(
-                    c.getSuperclass().getMethod(m.getName(), m.getParameterTypes()),
-                    annotationClass);
+            return getAnnotation(c.getSuperclass().getMethod(m.getName(), m.getParameterTypes()), annotationClass);
         } catch (final SecurityException ex) {
             return null;
         } catch (final NoSuchMethodException ex) {
@@ -2114,17 +1743,14 @@ public class JSONObject {
         if (m == null || annotationClass == null) {
             return -1;
         }
-
         if (m.isAnnotationPresent(annotationClass)) {
             return 1;
         }
-
         // we've already reached the Object class
         Class<?> c = m.getDeclaringClass();
         if (c.getSuperclass() == null) {
             return -1;
         }
-
         // check directly implemented interfaces for the method being checked
         for (Class<?> i : c.getInterfaces()) {
             try {
@@ -2140,15 +1766,11 @@ public class JSONObject {
                 // Nothing to do here
             }
         }
-
         //If the superclass is Object, no annotations will be found any more
         if (Object.class.equals(c.getSuperclass()))
             return -1;
-
         try {
-            int d = getAnnotationDepth(
-                    c.getSuperclass().getMethod(m.getName(), m.getParameterTypes()),
-                    annotationClass);
+            int d = getAnnotationDepth(c.getSuperclass().getMethod(m.getName(), m.getParameterTypes()), annotationClass);
             if (d > 0) {
                 // since the annotation was on the superclass, add 1
                 return d + 1;
@@ -2175,7 +1797,7 @@ public class JSONObject {
      *            If the key is <code>null</code>.
      */
     public JSONObject put(String key, boolean value) throws JSONException {
-        return this.put(key, value ? Boolean.TRUE : Boolean.FALSE);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -2193,7 +1815,7 @@ public class JSONObject {
      *            If the key is <code>null</code>.
      */
     public JSONObject put(String key, Collection<?> value) throws JSONException {
-        return this.put(key, new JSONArray(value));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -2210,7 +1832,7 @@ public class JSONObject {
      *            If the key is <code>null</code>.
      */
     public JSONObject put(String key, double value) throws JSONException {
-        return this.put(key, Double.valueOf(value));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -2227,7 +1849,7 @@ public class JSONObject {
      *            If the key is <code>null</code>.
      */
     public JSONObject put(String key, float value) throws JSONException {
-        return this.put(key, Float.valueOf(value));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -2244,7 +1866,7 @@ public class JSONObject {
      *            If the key is <code>null</code>.
      */
     public JSONObject put(String key, int value) throws JSONException {
-        return this.put(key, Integer.valueOf(value));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -2261,7 +1883,7 @@ public class JSONObject {
      *            If the key is <code>null</code>.
      */
     public JSONObject put(String key, long value) throws JSONException {
-        return this.put(key, Long.valueOf(value));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -2279,7 +1901,7 @@ public class JSONObject {
      *            If the key is <code>null</code>.
      */
     public JSONObject put(String key, Map<?, ?> value) throws JSONException {
-        return this.put(key, new JSONObject(value));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -2299,16 +1921,7 @@ public class JSONObject {
      *            If the key is <code>null</code>.
      */
     public JSONObject put(String key, Object value) throws JSONException {
-        if (key == null) {
-            throw new NullPointerException("Null key.");
-        }
-        if (value != null) {
-            testValidity(value);
-            this.map.put(key, value);
-        } else {
-            this.remove(key);
-        }
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -2325,13 +1938,7 @@ public class JSONObject {
      *             if the key is a duplicate
      */
     public JSONObject putOnce(String key, Object value) throws JSONException {
-        if (key != null && value != null) {
-            if (this.opt(key) != null) {
-                throw new JSONException("Duplicate key \"" + key + "\"");
-            }
-            return this.put(key, value);
-        }
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -2349,10 +1956,7 @@ public class JSONObject {
      *             If the value is a non-finite number.
      */
     public JSONObject putOpt(String key, Object value) throws JSONException {
-        if (key != null && value != null) {
-            return this.put(key, value);
-        }
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -2375,8 +1979,9 @@ public class JSONObject {
      * @return the item matched by the JSONPointer, otherwise null
      */
     public Object query(String jsonPointer) {
-        return query(new JSONPointer(jsonPointer));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
+
     /**
      * Uses a user initialized JSONPointer  and tries to
      * match it to an item within this JSONObject. For example, given a
@@ -2397,7 +2002,7 @@ public class JSONObject {
      * @return the item matched by the JSONPointer, otherwise null
      */
     public Object query(JSONPointer jsonPointer) {
-        return jsonPointer.queryFrom(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -2409,7 +2014,7 @@ public class JSONObject {
      * @throws IllegalArgumentException if {@code jsonPointer} has invalid syntax
      */
     public Object optQuery(String jsonPointer) {
-    	return optQuery(new JSONPointer(jsonPointer));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -2421,11 +2026,7 @@ public class JSONObject {
      * @throws IllegalArgumentException if {@code jsonPointer} has invalid syntax
      */
     public Object optQuery(JSONPointer jsonPointer) {
-        try {
-            return jsonPointer.queryFrom(this);
-        } catch (JSONPointerException e) {
-            return null;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -2441,16 +2042,7 @@ public class JSONObject {
      */
     @SuppressWarnings("resource")
     public static String quote(String string) {
-        if (string == null || string.isEmpty()) {
-            return "\"\"";
-        }
-        Writer sw = new StringBuilderWriter(string.length() + 2);
-        try {
-            return quote(string, sw).toString();
-        } catch (IOException ignored) {
-            // will never happen - we are writing to a string writer
-            return "";
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -2462,53 +2054,7 @@ public class JSONObject {
      * @throws IOException If an I/O error occurs while writing to the Writer.
      */
     public static Writer quote(String string, Writer w) throws IOException {
-        if (string == null || string.isEmpty()) {
-            w.write("\"\"");
-            return w;
-        }
-
-        char b;
-        char c = 0;
-        int i;
-        int len = string.length();
-
-        w.write('"');
-        for (i = 0; i < len; i += 1) {
-            b = c;
-            c = string.charAt(i);
-            switch (c) {
-            case '\\':
-            case '"':
-                w.write('\\');
-                w.write(c);
-                break;
-            case '/':
-                if (b == '<') {
-                    w.write('\\');
-                }
-                w.write(c);
-                break;
-            case '\b':
-                w.write("\\b");
-                break;
-            case '\t':
-                w.write("\\t");
-                break;
-            case '\n':
-                w.write("\\n");
-                break;
-            case '\f':
-                w.write("\\f");
-                break;
-            case '\r':
-                w.write("\\r");
-                break;
-            default:
-                writeAsHex(w, c);
-            }
-        }
-        w.write('"');
-        return w;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -2519,8 +2065,7 @@ public class JSONObject {
      */
     private static void writeAsHex(Writer w, char c) throws IOException {
         String hhhh;
-        if (c < ' ' || (c >= '\u0080' && c < '\u00a0')
-                || (c >= '\u2000' && c < '\u2100')) {
+        if (c < ' ' || (c >= '\u0080' && c < '\u00a0') || (c >= '\u2000' && c < '\u2100')) {
             w.write("\\u");
             hhhh = Integer.toHexString(c);
             w.write("0000", 0, 4 - hhhh.length());
@@ -2539,7 +2084,7 @@ public class JSONObject {
      *         no value.
      */
     public Object remove(String key) {
-        return this.map.remove(key);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -2551,31 +2096,20 @@ public class JSONObject {
      * @return true if they are equal
      */
     public boolean similar(Object other) {
-        try {
-            if (!(other instanceof JSONObject)) {
-                return false;
-            }
-            if (!this.keySet().equals(((JSONObject)other).keySet())) {
-                return false;
-            }
-            return checkSimilarEntries(other);
-        } catch (Exception e) {
-            return false;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private boolean checkSimilarEntries(Object other) {
-        for (final Entry<String,?> entry : this.entrySet()) {
+        for (final Entry<String, ?> entry : this.entrySet()) {
             String name = entry.getKey();
             Object valueThis = entry.getValue();
-            Object valueOther = ((JSONObject)other).get(name);
-            if(valueThis == valueOther) {
+            Object valueOther = ((JSONObject) other).get(name);
+            if (valueThis == valueOther) {
                 continue;
             }
-            if(valueThis == null) {
+            if (valueThis == null) {
                 return false;
             }
-
             if (!checkObjectType(valueThis, valueOther)) {
                 return false;
             }
@@ -2591,11 +2125,11 @@ public class JSONObject {
      */
     private boolean checkObjectType(Object valueThis, Object valueOther) {
         if (valueThis instanceof JSONObject) {
-            return ((JSONObject)valueThis).similar(valueOther);
+            return ((JSONObject) valueThis).similar(valueOther);
         } else if (valueThis instanceof JSONArray) {
-            return ((JSONArray)valueThis).similar(valueOther);
+            return ((JSONArray) valueThis).similar(valueOther);
         } else if (valueThis instanceof Number && valueOther instanceof Number) {
-            return isNumberSimilar((Number)valueThis, (Number)valueOther);
+            return isNumberSimilar((Number) valueThis, (Number) valueOther);
         } else if (valueThis instanceof JSONString && valueOther instanceof JSONString) {
             return ((JSONString) valueThis).toJSONString().equals(((JSONString) valueOther).toJSONString());
         } else if (!valueThis.equals(valueOther)) {
@@ -2620,28 +2154,7 @@ public class JSONObject {
      * @return true if the numbers are similar, false otherwise.
      */
     static boolean isNumberSimilar(Number l, Number r) {
-        if (!numberIsFinite(l) || !numberIsFinite(r)) {
-            // non-finite numbers are never similar
-            return false;
-        }
-
-        // if the classes are the same and implement Comparable
-        // then use the built in compare first.
-        if(l.getClass().equals(r.getClass()) && l instanceof Comparable) {
-            @SuppressWarnings({ "rawtypes", "unchecked" })
-            int compareTo = ((Comparable)l).compareTo(r);
-            return compareTo==0;
-        }
-
-        // BigDecimal should be able to handle all of our number types that we support through
-        // documentation. Convert to BigDecimal first, then use the Compare method to
-        // decide equality.
-        final BigDecimal lBigDecimal = objectToBigDecimal(l, null, false);
-        final BigDecimal rBigDecimal = objectToBigDecimal(r, null, false);
-        if (lBigDecimal == null || rBigDecimal == null) {
-            return false;
-        }
-        return lBigDecimal.compareTo(rBigDecimal) == 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static boolean numberIsFinite(Number n) {
@@ -2660,8 +2173,7 @@ public class JSONObject {
      * @return true if the string is "-0" or if it contains '.', 'e', or 'E', false otherwise.
      */
     protected static boolean isDecimalNotation(final String val) {
-        return val.indexOf('.') > -1 || val.indexOf('e') > -1
-                || val.indexOf('E') > -1 || "-0".equals(val);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -2677,35 +2189,7 @@ public class JSONObject {
     // Changes to this method must be copied to the corresponding method in
     // the XML class to keep full support for Android
     public static Object stringToValue(String string) {
-        if ("".equals(string)) {
-            return string;
-        }
-
-        // check JSON key words true/false/null
-        if ("true".equalsIgnoreCase(string)) {
-            return Boolean.TRUE;
-        }
-        if ("false".equalsIgnoreCase(string)) {
-            return Boolean.FALSE;
-        }
-        if ("null".equalsIgnoreCase(string)) {
-            return JSONObject.NULL;
-        }
-
-        /*
-         * If it might be a number, try converting it. If a number cannot be
-         * produced, then the value will just be a string.
-         */
-
-        char initial = string.charAt(0);
-        if ((initial >= '0' && initial <= '9') || initial == '-') {
-            try {
-                return stringToNumber(string);
-            } catch (Exception ignore) {
-                // Do nothing
-            }
-        }
-        return string;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -2719,32 +2203,7 @@ public class JSONObject {
      *      caller should catch this and wrap it in a {@link JSONException} if applicable.
      */
     protected static Number stringToNumber(final String val) throws NumberFormatException {
-        char initial = val.charAt(0);
-        if ((initial >= '0' && initial <= '9') || initial == '-') {
-            // decimal representation
-            if (isDecimalNotation(val)) {
-                return getNumber(val, initial);
-            }
-            // block items like 00 01 etc. Java number parsers treat these as Octal.
-            checkForInvalidNumberFormat(val, initial);
-            // integer representation.
-            // This will narrow any values to the smallest reasonable Object representation
-            // (Integer, Long, or BigInteger)
-
-            // BigInteger down conversion: We use a similar bitLength compare as
-            // BigInteger#intValueExact uses. Increases GC, but objects hold
-            // only what they need. i.e. Less runtime overhead if the value is
-            // long lived.
-            BigInteger bi = new BigInteger(val);
-            if(bi.bitLength() <= 31){
-                return Integer.valueOf(bi.intValue());
-            }
-            if(bi.bitLength() <= 63){
-                return Long.valueOf(bi.longValue());
-            }
-            return bi;
-        }
-        throw new NumberFormatException("val ["+val+"] is not a valid number.");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -2754,16 +2213,16 @@ public class JSONObject {
      * @throws exceptions if numbers are formatted incorrectly
      */
     private static void checkForInvalidNumberFormat(String val, char initial) {
-        if(initial == '0' && val.length() > 1) {
+        if (initial == '0' && val.length() > 1) {
             char at1 = val.charAt(1);
-            if(at1 >= '0' && at1 <= '9') {
-                throw new NumberFormatException("val ["+ val +"] is not a valid number.");
+            if (at1 >= '0' && at1 <= '9') {
+                throw new NumberFormatException("val [" + val + "] is not a valid number.");
             }
         } else if (initial == '-' && val.length() > 2) {
             char at1 = val.charAt(1);
             char at2 = val.charAt(2);
-            if(at1 == '0' && at2 >= '0' && at2 <= '9') {
-                throw new NumberFormatException("val ["+ val +"] is not a valid number.");
+            if (at1 == '0' && at2 >= '0' && at2 <= '9') {
+                throw new NumberFormatException("val [" + val + "] is not a valid number.");
             }
         }
     }
@@ -2780,7 +2239,7 @@ public class JSONObject {
         // keep that by forcing a decimal.
         try {
             BigDecimal bd = new BigDecimal(val);
-            if(initial == '-' && BigDecimal.ZERO.compareTo(bd)==0) {
+            if (initial == '-' && BigDecimal.ZERO.compareTo(bd) == 0) {
                 return Double.valueOf(-0.0);
             }
             return bd;
@@ -2788,12 +2247,12 @@ public class JSONObject {
             // this is to support "Hex Floats" like this: 0x1.0P-1074
             try {
                 Double d = Double.valueOf(val);
-                if(d.isNaN() || d.isInfinite()) {
-                    throw new NumberFormatException("val ["+ val +"] is not a valid number.");
+                if (d.isNaN() || d.isInfinite()) {
+                    throw new NumberFormatException("val [" + val + "] is not a valid number.");
                 }
                 return d;
             } catch (NumberFormatException ignore) {
-                throw new NumberFormatException("val ["+ val +"] is not a valid number.");
+                throw new NumberFormatException("val [" + val + "] is not a valid number.");
             }
         }
     }
@@ -2807,9 +2266,7 @@ public class JSONObject {
      *             If o is a non-finite number.
      */
     public static void testValidity(Object o) throws JSONException {
-        if (o instanceof Number && !numberIsFinite((Number) o)) {
-            throw new JSONException("JSON does not allow non-finite numbers.");
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -2824,14 +2281,7 @@ public class JSONObject {
      *             If any of the values are non-finite numbers.
      */
     public JSONArray toJSONArray(JSONArray names) throws JSONException {
-        if (names == null || names.isEmpty()) {
-            return null;
-        }
-        JSONArray ja = new JSONArray();
-        for (int i = 0; i < names.length(); i += 1) {
-            ja.put(this.opt(names.getString(i)));
-        }
-        return ja;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -2849,11 +2299,7 @@ public class JSONObject {
      */
     @Override
     public String toString() {
-        try {
-            return this.toString(0);
-        } catch (Exception e) {
-            return null;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -2884,11 +2330,7 @@ public class JSONObject {
      */
     @SuppressWarnings("resource")
     public String toString(int indentFactor) throws JSONException {
-        // 6 characters are the minimum to serialise a key value pair e.g.: "k":1,
-        // and we don't want to oversize the initial capacity
-        int initialSize = map.size() * 6;
-        Writer w = new StringBuilderWriter(Math.max(initialSize, 16));
-        return this.write(w, indentFactor, 0).toString();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -2916,11 +2358,7 @@ public class JSONObject {
      *             If the value is or contains an invalid number.
      */
     public static String valueToString(Object value) throws JSONException {
-    	// moves the implementation to JSONWriter as:
-    	// 1. It makes more sense to be part of the writer class
-    	// 2. For Android support this method is not available. By implementing it in the Writer
-    	//    Android users can use the writer with the built in Android JSONObject implementation.
-        return JSONWriter.valueToString(value);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -2936,7 +2374,7 @@ public class JSONObject {
      * @return The wrapped value
      */
     public static Object wrap(Object object) {
-        return wrap(object, null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -2956,11 +2394,11 @@ public class JSONObject {
      * @return The wrapped value
      */
     static Object wrap(Object object, int recursionDepth, JSONParserConfiguration jsonParserConfiguration) {
-      return wrap(object, null, recursionDepth, jsonParserConfiguration);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static Object wrap(Object object, Set<Object> objectsRecord) {
-      return wrap(object, objectsRecord, 0, new JSONParserConfiguration());
+        return wrap(object, objectsRecord, 0, new JSONParserConfiguration());
     }
 
     private static Object wrap(Object object, Set<Object> objectsRecord, int recursionDepth, JSONParserConfiguration jsonParserConfiguration) {
@@ -2968,17 +2406,9 @@ public class JSONObject {
             if (NULL.equals(object)) {
                 return NULL;
             }
-            if (object instanceof JSONObject || object instanceof JSONArray
-                    || object instanceof JSONString || object instanceof String
-                    || object instanceof Byte || object instanceof Character
-                    || object instanceof Short || object instanceof Integer
-                    || object instanceof Long || object instanceof Boolean
-                    || object instanceof Float || object instanceof Double
-                    || object instanceof BigInteger || object instanceof BigDecimal
-                    || object instanceof Enum) {
+            if (object instanceof JSONObject || object instanceof JSONArray || object instanceof JSONString || object instanceof String || object instanceof Byte || object instanceof Character || object instanceof Short || object instanceof Integer || object instanceof Long || object instanceof Boolean || object instanceof Float || object instanceof Double || object instanceof BigInteger || object instanceof BigDecimal || object instanceof Enum) {
                 return object;
             }
-
             if (object instanceof Collection) {
                 Collection<?> coll = (Collection<?>) object;
                 return new JSONArray(coll, recursionDepth, jsonParserConfiguration);
@@ -2991,19 +2421,15 @@ public class JSONObject {
                 return new JSONObject(map, recursionDepth, jsonParserConfiguration);
             }
             Package objectPackage = object.getClass().getPackage();
-            String objectPackageName = objectPackage != null ? objectPackage
-                    .getName() : "";
-            if (objectPackageName.startsWith("java.")
-                    || objectPackageName.startsWith("javax.")
-                    || object.getClass().getClassLoader() == null) {
+            String objectPackageName = objectPackage != null ? objectPackage.getName() : "";
+            if (objectPackageName.startsWith("java.") || objectPackageName.startsWith("javax.") || object.getClass().getClassLoader() == null) {
                 return object.toString();
             }
             if (objectsRecord != null) {
                 return new JSONObject(object, objectsRecord);
             }
             return new JSONObject(object);
-        }
-        catch (JSONException exception) {
+        } catch (JSONException exception) {
             throw exception;
         } catch (Exception exception) {
             return null;
@@ -3021,44 +2447,12 @@ public class JSONObject {
      * @throws JSONException if a called function has an error
      */
     public Writer write(Writer writer) throws JSONException {
-        return this.write(writer, 0, 0);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SuppressWarnings("resource")
-    static final Writer writeValue(Writer writer, Object value,
-            int indentFactor, int indent) throws JSONException, IOException {
-        if (value == null || value.equals(null)) {
-            writer.write("null");
-        } else if (value instanceof JSONString) {
-            // may throw an exception
-            processJsonStringToWriteValue(writer, value);
-        } else if (value instanceof String) {
-            // assuming most values are Strings, so testing it early
-            quote(value.toString(), writer);
-            return writer;
-        } else if (value instanceof Number) {
-            // may throw an exception
-            processNumberToWriteValue(writer, (Number) value);
-        } else if (value instanceof Boolean) {
-            writer.write(value.toString());
-        } else if (value instanceof Enum<?>) {
-            writer.write(quote(((Enum<?>)value).name()));
-        } else if (value instanceof JSONObject) {
-            ((JSONObject) value).write(writer, indentFactor, indent);
-        } else if (value instanceof JSONArray) {
-            ((JSONArray) value).write(writer, indentFactor, indent);
-        } else if (value instanceof Map) {
-            Map<?, ?> map = (Map<?, ?>) value;
-            new JSONObject(map).write(writer, indentFactor, indent);
-        } else if (value instanceof Collection) {
-            Collection<?> coll = (Collection<?>) value;
-            new JSONArray(coll).write(writer, indentFactor, indent);
-        } else if (value.getClass().isArray()) {
-            new JSONArray(value).write(writer, indentFactor, indent);
-        } else {
-            quote(value.toString(), writer);
-        }
-        return writer;
+    static final Writer writeValue(Writer writer, Object value, int indentFactor, int indent) throws JSONException, IOException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -3087,7 +2481,7 @@ public class JSONObject {
     private static void processNumberToWriteValue(Writer writer, Number value) throws IOException {
         // not all Numbers may match actual JSON Numbers. i.e. fractions or Imaginary
         final String numberAsString = numberToString(value);
-        if(NUMBER_PATTERN.matcher(numberAsString).matches()) {
+        if (NUMBER_PATTERN.matcher(numberAsString).matches()) {
             writer.write(numberAsString);
         } else {
             // The Number value is not a valid JSON number.
@@ -3097,9 +2491,7 @@ public class JSONObject {
     }
 
     static final void indent(Writer writer, int indent) throws IOException {
-        for (int i = 0; i < indent; i += 1) {
-            writer.write(' ');
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -3130,31 +2522,8 @@ public class JSONObject {
      * occurs
      */
     @SuppressWarnings("resource")
-    public Writer write(Writer writer, int indentFactor, int indent)
-            throws JSONException {
-        try {
-            boolean needsComma = false;
-            final int length = this.length();
-            writer.write('{');
-
-            if (length == 1) {
-            	final Entry<String,?> entry = this.entrySet().iterator().next();
-                final String key = entry.getKey();
-                writer.write(quote(key));
-                writer.write(':');
-                if (indentFactor > 0) {
-                    writer.write(' ');
-                }
-                // might throw an exception
-                attemptWriteValue(writer, indentFactor, indent, entry, key);
-            } else if (length != 0) {
-                writeContent(writer, indentFactor, indent, needsComma);
-            }
-            writer.write('}');
-            return writer;
-        } catch (IOException exception) {
-            throw new JSONException(exception);
-        }
+    public Writer write(Writer writer, int indentFactor, int indent) throws JSONException {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -3172,7 +2541,7 @@ public class JSONObject {
      */
     private void writeContent(Writer writer, int indentFactor, int indent, boolean needsComma) throws IOException {
         final int newIndent = indent + indentFactor;
-        for (final Entry<String,?> entry : this.entrySet()) {
+        for (final Entry<String, ?> entry : this.entrySet()) {
             if (needsComma) {
                 writer.write(',');
             }
@@ -3209,10 +2578,9 @@ public class JSONObject {
      *            Identifies the value
      * @throws JSONException if a called function has an error or a write error
      * occurs
-
      */
     private static void attemptWriteValue(Writer writer, int indentFactor, int indent, Entry<String, ?> entry, String key) {
-        try{
+        try {
             writeValue(writer, entry.getValue(), indentFactor, indent);
         } catch (Exception e) {
             throw new JSONException("Unable to write JSONObject value for key: " + key, e);
@@ -3229,21 +2597,7 @@ public class JSONObject {
      * @return a java.util.Map containing the entries of this object
      */
     public Map<String, Object> toMap() {
-        Map<String, Object> results = new HashMap<String, Object>();
-        for (Entry<String, Object> entry : this.entrySet()) {
-            Object value;
-            if (entry.getValue() == null || NULL.equals(entry.getValue())) {
-                value = null;
-            } else if (entry.getValue() instanceof JSONObject) {
-                value = ((JSONObject) entry.getValue()).toMap();
-            } else if (entry.getValue() instanceof JSONArray) {
-                value = ((JSONArray) entry.getValue()).toList();
-            } else {
-                value = entry.getValue();
-            }
-            results.put(entry.getKey(), value);
-        }
-        return results;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -3253,26 +2607,15 @@ public class JSONObject {
      * @param cause optional cause of the coercion failure
      * @return JSONException that can be thrown.
      */
-    private static JSONException wrongValueFormatException(
-            String key,
-            String valueType,
-            Object value,
-            Throwable cause) {
-        if(value == null) {
-
-            return new JSONException(
-                    "JSONObject[" + quote(key) + "] is not a " + valueType + " (null)."
-                    , cause);
+    private static JSONException wrongValueFormatException(String key, String valueType, Object value, Throwable cause) {
+        if (value == null) {
+            return new JSONException("JSONObject[" + quote(key) + "] is not a " + valueType + " (null).", cause);
         }
         // don't try to toString collections or known object types that could be large.
-        if(value instanceof Map || value instanceof Iterable || value instanceof JSONObject) {
-            return new JSONException(
-                    "JSONObject[" + quote(key) + "] is not a " + valueType + " (" + value.getClass() + ")."
-                    , cause);
+        if (value instanceof Map || value instanceof Iterable || value instanceof JSONObject) {
+            return new JSONException("JSONObject[" + quote(key) + "] is not a " + valueType + " (" + value.getClass() + ").", cause);
         }
-        return new JSONException(
-                "JSONObject[" + quote(key) + "] is not a " + valueType + " (" + value.getClass() + " : " + value + ")."
-                , cause);
+        return new JSONException("JSONObject[" + quote(key) + "] is not a " + valueType + " (" + value.getClass() + " : " + value + ").", cause);
     }
 
     /**
@@ -3281,9 +2624,7 @@ public class JSONObject {
      * @return JSONException that can be thrown.
      */
     private static JSONException recursivelyDefinedObjectException(String key) {
-        return new JSONException(
-            "JavaBean object contains recursively defined member variable of key " + quote(key)
-        );
+        return new JSONException("JavaBean object contains recursively defined member variable of key " + quote(key));
     }
 
     /**
@@ -3295,9 +2636,11 @@ public class JSONObject {
         } else if (type instanceof ParameterizedType) {
             return (Class<?>) ((ParameterizedType) type).getRawType();
         } else if (type instanceof GenericArrayType) {
-            return Object[].class; // Simplified handling for arrays
+            // Simplified handling for arrays
+            return Object[].class;
         }
-        return Object.class; // Fallback
+        // Fallback
+        return Object.class;
     }
 
     /**
@@ -3321,7 +2664,8 @@ public class JSONObject {
                 return args;
             }
         }
-        return new Type[]{Object.class, Object.class}; // Default: String keys, Object values
+        // Default: String keys, Object values
+        return new Type[] { Object.class, Object.class };
     }
 
     /**
@@ -3339,8 +2683,7 @@ public class JSONObject {
      * @return an instance of Object T with fields populated from the JSON string
      */
     public static <T> T fromJson(String jsonString, Class<T> clazz) {
-        JSONObject jsonObject = new JSONObject(jsonString);
-        return jsonObject.fromJson(clazz);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -3364,27 +2707,7 @@ public class JSONObject {
      */
     @SuppressWarnings("unchecked")
     public <T> T fromJson(Class<T> clazz) {
-        try {
-            T obj = clazz.getDeclaredConstructor().newInstance();
-            for (Field field : clazz.getDeclaredFields()) {
-                if (Modifier.isStatic(field.getModifiers())) {
-                    continue;
-                }
-                field.setAccessible(true);
-                String fieldName = field.getName();
-                if (has(fieldName)) {
-                    Object value = get(fieldName);
-                    Type fieldType = field.getGenericType();
-                    Object convertedValue = convertValue(value, fieldType);
-                    field.set(obj, convertedValue);
-                }
-            }
-            return obj;
-        } catch (NoSuchMethodException e) {
-            throw new JSONException("No no-arg constructor for class: " + clazz.getName(), e);
-        } catch (Exception e) {
-            throw new JSONException("Failed to instantiate or set field for class: " + clazz.getName(), e);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -3394,14 +2717,11 @@ public class JSONObject {
         if (value == null) {
             return null;
         }
-
         Class<?> rawType = getRawType(targetType);
-
         // Direct assignment
         if (rawType.isAssignableFrom(value.getClass())) {
             return value;
         }
-
         if (rawType == int.class || rawType == Integer.class) {
             return ((Number) value).intValue();
         } else if (rawType == double.class || rawType == Double.class) {
@@ -3419,32 +2739,27 @@ public class JSONObject {
         } else if (rawType == BigInteger.class) {
             return new BigInteger((String) value);
         }
-
         // Enum conversion
         if (rawType.isEnum() && value instanceof String) {
             return stringToEnum(rawType, (String) value);
         }
-
         // Collection handling (e.g., List<List<Map<String, Integer>>>)
         if (Collection.class.isAssignableFrom(rawType)) {
             if (value instanceof JSONArray) {
                 Type elementType = getElementType(targetType);
                 return fromJsonArray((JSONArray) value, rawType, elementType);
             }
-        }
-        // Map handling (e.g., Map<Integer, List<String>>)
-        else if (Map.class.isAssignableFrom(rawType) && value instanceof JSONObject) {
+        } else // Map handling (e.g., Map<Integer, List<String>>)
+        if (Map.class.isAssignableFrom(rawType) && value instanceof JSONObject) {
             Type[] mapTypes = getMapTypes(targetType);
             Type keyType = mapTypes[0];
             Type valueType = mapTypes[1];
             return convertToMap((JSONObject) value, keyType, valueType, rawType);
-        }
-        // POJO handling (including custom classes like Tuple<Integer, String, Integer>)
-        else if (!rawType.isPrimitive() && !rawType.isEnum() && value instanceof JSONObject) {
+        } else // POJO handling (including custom classes like Tuple<Integer, String, Integer>)
+        if (!rawType.isPrimitive() && !rawType.isEnum() && value instanceof JSONObject) {
             // Recurse with the raw class for POJO deserialization
             return ((JSONObject) value).fromJson(rawType);
         }
-
         // Fallback
         return value.toString();
     }
@@ -3457,7 +2772,6 @@ public class JSONObject {
         try {
             @SuppressWarnings("unchecked")
             Map<Object, Object> createdMap = new HashMap();
-
             for (Object keyObj : jsonMap.keySet()) {
                 String keyStr = (String) keyObj;
                 Object mapValue = jsonMap.get(keyStr);
@@ -3500,7 +2814,6 @@ public class JSONObject {
     private <T> Collection<T> fromJsonArray(JSONArray jsonArray, Class<?> collectionType, Type elementType) throws JSONException {
         try {
             Collection<T> collection = getCollection(collectionType);
-
             for (int i = 0; i < jsonArray.length(); i++) {
                 Object jsonElement = jsonArray.get(i);
                 // Recursively convert each element using the full element Type (handles nesting)
@@ -3514,23 +2827,23 @@ public class JSONObject {
     }
 
     /**
-    * Creates and returns a new instance of a supported {@link Collection} implementation
-    * based on the specified collection type.
-    * <p>
-    * This method currently supports the following collection types:
-    * <ul>
-    *   <li>{@code List.class}</li>
-    *   <li>{@code ArrayList.class}</li>
-    *   <li>{@code Set.class}</li>
-    *   <li>{@code HashSet.class}</li>
-    * </ul>
-    * If the provided type does not match any of the supported types, a {@link JSONException}
-    * is thrown.
-    *
-    * @param collectionType the {@link Class} object representing the desired collection type
-    * @return a new empty instance of the specified collection type
-    * @throws JSONException if the specified type is not a supported collection type
-    */
+     * Creates and returns a new instance of a supported {@link Collection} implementation
+     * based on the specified collection type.
+     * <p>
+     * This method currently supports the following collection types:
+     * <ul>
+     *   <li>{@code List.class}</li>
+     *   <li>{@code ArrayList.class}</li>
+     *   <li>{@code Set.class}</li>
+     *   <li>{@code HashSet.class}</li>
+     * </ul>
+     * If the provided type does not match any of the supported types, a {@link JSONException}
+     * is thrown.
+     *
+     * @param collectionType the {@link Class} object representing the desired collection type
+     * @return a new empty instance of the specified collection type
+     * @throws JSONException if the specified type is not a supported collection type
+     */
     private Collection getCollection(Class<?> collectionType) throws JSONException {
         if (collectionType == List.class || collectionType == ArrayList.class) {
             return new ArrayList();

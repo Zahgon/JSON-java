@@ -3,7 +3,6 @@ package org.json;
 /*
 Public Domain.
 */
-
 import java.io.StringWriter;
 
 /**
@@ -37,6 +36,7 @@ import java.io.StringWriter;
  * @version 2015-12-09
  */
 public class JSONStringer extends JSONWriter {
+
     /**
      * Make a fresh JSONStringer. It can be used to build one JSON text.
      */
@@ -54,6 +54,6 @@ public class JSONStringer extends JSONWriter {
      */
     @Override
     public String toString() {
-        return this.mode == 'd' ? this.writer.toString() : null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

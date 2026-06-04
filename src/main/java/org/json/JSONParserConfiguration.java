@@ -4,11 +4,12 @@ package org.json;
  * Configuration object for the JSON parser. The configuration is immutable.
  */
 public class JSONParserConfiguration extends ParserConfiguration {
+
     /**
      * Used to indicate whether to overwrite duplicate key or not.
      */
     private boolean overwriteDuplicateKey;
-    
+
     /**
      * Used to indicate whether to convert java null values to JSONObject.NULL or ignoring the entry when converting java maps.
      */
@@ -32,13 +33,7 @@ public class JSONParserConfiguration extends ParserConfiguration {
 
     @Override
     protected JSONParserConfiguration clone() {
-        JSONParserConfiguration clone = new JSONParserConfiguration();
-        clone.overwriteDuplicateKey = overwriteDuplicateKey;
-        clone.strictMode = strictMode;
-        clone.maxNestingDepth = maxNestingDepth;
-        clone.keepStrings = keepStrings;
-        clone.useNativeNulls = useNativeNulls;
-        return clone;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -53,10 +48,7 @@ public class JSONParserConfiguration extends ParserConfiguration {
     @SuppressWarnings("unchecked")
     @Override
     public JSONParserConfiguration withMaxNestingDepth(final int maxNestingDepth) {
-        JSONParserConfiguration clone = this.clone();
-        clone.maxNestingDepth = maxNestingDepth;
-
-        return clone;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -68,12 +60,9 @@ public class JSONParserConfiguration extends ParserConfiguration {
      * @return The existing configuration will not be modified. A new configuration is returned.
      */
     public JSONParserConfiguration withOverwriteDuplicateKey(final boolean overwriteDuplicateKey) {
-        JSONParserConfiguration clone = this.clone();
-        clone.overwriteDuplicateKey = overwriteDuplicateKey;
-
-        return clone;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    
+
     /**
      * Controls the parser's behavior when meeting Java null values while converting maps.
      * If set to true, the parser will put a JSONObject.NULL into the resulting JSONObject.
@@ -83,10 +72,7 @@ public class JSONParserConfiguration extends ParserConfiguration {
      * @return The existing configuration will not be modified. A new configuration is returned.
      */
     public JSONParserConfiguration withUseNativeNulls(final boolean useNativeNulls) {
-        JSONParserConfiguration clone = this.clone();
-        clone.useNativeNulls = useNativeNulls;
-
-        return clone;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -98,7 +84,7 @@ public class JSONParserConfiguration extends ParserConfiguration {
      * @return a new JSONParserConfiguration instance with the updated strict mode setting
      */
     public JSONParserConfiguration withStrictMode() {
-        return withStrictMode(true);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -112,10 +98,7 @@ public class JSONParserConfiguration extends ParserConfiguration {
      * @return a new JSONParserConfiguration instance with the updated strict mode setting
      */
     public JSONParserConfiguration withStrictMode(final boolean mode) {
-        JSONParserConfiguration clone = this.clone();
-        clone.strictMode = mode;
-
-        return clone;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -125,20 +108,19 @@ public class JSONParserConfiguration extends ParserConfiguration {
      * @return The <code>overwriteDuplicateKey</code> configuration value.
      */
     public boolean isOverwriteDuplicateKey() {
-        return this.overwriteDuplicateKey;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    
+
     /**
-     * The parser's behavior when meeting a null value in a java map, controls whether the parser should 
-     * write a JSON entry with a null value (<code>isUseNativeNulls() == true</code>) 
+     * The parser's behavior when meeting a null value in a java map, controls whether the parser should
+     * write a JSON entry with a null value (<code>isUseNativeNulls() == true</code>)
      * or ignore that map entry (<code>isUseNativeNulls() == false</code>).
      *
      * @return The <code>useNativeNulls</code> configuration value.
      */
     public boolean isUseNativeNulls() {
-        return this.useNativeNulls;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    
 
     /**
      * The parser throws an Exception when strict mode is true and tries to parse invalid JSON characters.
@@ -147,6 +129,6 @@ public class JSONParserConfiguration extends ParserConfiguration {
      * @return the current strict mode setting.
      */
     public boolean isStrictMode() {
-        return this.strictMode;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }
